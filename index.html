@@ -32,7 +32,7 @@ input[type=text]{font:inherit;font-size:1.2rem;padding:8px 12px;border:2px solid
 svg{max-width:100%;height:auto}
 sup{font-size:.7em}
 .back{border:0;background:none;text-decoration:underline;padding:0;color:var(--mute)}
-@media(prefers-reduced-motion:no-preference){.fb{animation:f .25s}@keyframes f{from{opacity:0}}}
+@media print{.noprint,#tb,#tp,.back{display:none!important}body{background:none}main{max-width:none}}@media(prefers-reduced-motion:no-preference){.fb{animation:f .25s}@keyframes f{from{opacity:0}}}
 </style></head><body><main id="app"></main>
 <script>
 let LV=2;const SC=[0,.6,1,1.5],RR=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),R=(a,b)=>{const s=SC[LV];a=a<0?Math.round(a*s):a;return RR(a,Math.max(a+1,Math.round(b*s)))},P=n=>n<0?`(−${-n})`:n,M=n=>String(n).replace('-','−');
@@ -56,7 +56,7 @@ const L={};
 L.int={t:'Integers and the number line',learn:[
  'Integers are whole numbers that can be positive, negative or zero: …, −3, −2, −1, 0, 1, 2, 3, …',
  'On a number line, <b>right means bigger</b> and <b>left means smaller</b>. −6 is smaller than −2, because it is further left.',
- 'To <b>add</b> a positive number, move right. To add a negative number, move left. Play with the line below.'+'<!--nl-->',
+ 'To <b>add</b> a positive number, move right. To add a negative number, move left. Play with the line below.'+'{{nl}}',
  '<b>Same signs:</b> add the numbers and keep the sign: −6 + (−4) = −10.<br><b>Different signs:</b> subtract the smaller from the bigger and keep the sign of the bigger one: −8 + 3 = −5.',
  '<b>Subtracting a negative is the same as adding:</b> 6 − (−10) = 6 + 10 = 16. Two minus signs side by side turn into a plus.'],
  gen(){const a=R(-12,12),b=R(-12,12);if(Math.random()<.5)return{q:`${M(a)} + ${P(b)}`,a:a+b,h:'Same signs: add and keep the sign. Different signs: subtract and keep the sign of the bigger number.',e:`${M(a)} + ${P(b)} = ${M(a+b)}`};
@@ -86,11 +86,11 @@ L.sq={t:'Squares and square roots',learn:[
  'A <b>square root</b> goes the other way: √49 = 7, because 7 × 7 = 49.',
  'Perfect squares to know: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144.',
  'A perfect square never ends in 2, 3, 7 or 8, and the number of zeros at the end is always even.',
- 'To find a square root by <b>prime factorisation</b>: 576 = 2×2×2×2×2×2×3×3. Pair up the factors, then take one from each pair: 2×2×2×3 = 24. So √576 = 24.'],
+ 'To find a square root by <b>prime factorisation</b>: 576 = 2×2×2×2×2×2×3×3. Pair up the factors, then take one from each pair: 2×2×2×3 = 24. So √576 = 24.{{ft}}'],
  gen(){const n=R(2,15);if(Math.random()<.5)return{q:`${sup(n,2)}`,a:n*n,h:`${n} × ${n}`,e:`${n}² = ${n} × ${n} = ${n*n}`};
  return{q:`√${n*n}`,a:n,h:'Which number multiplied by itself gives this?',e:`√${n*n} = ${n}, because ${n} × ${n} = ${n*n}`}}};
 L.exp={t:'Exponents and their laws',learn:[
- 'An <b>exponent</b> says how many times to multiply the base: 5³ = 5 × 5 × 5 = 125. Here 5 is the base and 3 is the exponent.<!--ex-->',
+ 'An <b>exponent</b> says how many times to multiply the base: 5³ = 5 × 5 × 5 = 125. Here 5 is the base and 3 is the exponent.{{ex}}',
  '<b>Product law:</b> same base, add the exponents. 2³ × 2⁴ = 2⁷.',
  '<b>Quotient law:</b> same base, subtract the exponents. 3⁷ ÷ 3⁴ = 3³.',
  '<b>Power law:</b> a power of a power, multiply the exponents. (5²)³ = 5⁶.',
@@ -114,7 +114,7 @@ L.sci={t:'Scientific notation',learn:[
 L.sf={t:'Significant figures and rounding',learn:[
  '<b>Significant figures</b> (sf) are the digits that carry meaning, counted from the first non-zero digit.',
  '4.738 has 4 sf. 0.0052 has 2 sf, because the leading zeros don’t count.',
- 'To round to n sf: keep the first n digits, then look at the next one. If it is 5 or more, round up. Otherwise leave it.',
+ 'To round to n sf: keep the first n digits, then look at the next one. If it is 5 or more, round up. Otherwise leave it.{{sr}}',
  '36 482 to 2 sf: keep 36, the next digit is 4, so it stays. Fill the rest with zeros: <b>36 000</b>.'],
  gen(){const s=R(1,3),big=Math.random()<.5,x=big?R(1000,99999):R(10000,99999)/10000;
  return{q:`Round ${x} to ${s} significant figure${s>1?'s':''}`,a:Number(x.toPrecision(s)),h:'Keep the first digits, then check the next digit: 5 or more rounds up.',e:`${x} → ${Number(x.toPrecision(s))}`}}};
@@ -138,7 +138,7 @@ L.terms={t:'Terms and coefficients',learn:[
  gen(){if(RR(0,1)){const c=nz(-9,9),v=['x','xy','x²','ab'][RR(0,3)];return{q:`What is the coefficient in ${c==1?'':c==-1?'−':M(c)}${v}?`,a:c,h:'It is the number in front of the letters. A lone x means 1x.',e:`The number in front is ${M(c)}.`}}
  const k=RR(2,3);return{q:`How many terms are in ${fp(k==2?[cf(),cf()]:[cf(),cf(),cf()])}?`,a:k,h:'Terms are separated by + and − signs.',e:`${k} terms.`}}};
 L.sub={t:'Words to symbols and substitution',w:1,learn:[
- '<b>Substitution</b> means replacing a letter by its number. Put the number in brackets: if x = 3, then 2x + 5 becomes 2(3) + 5 = 11.',
+ '<b>Substitution</b> means replacing a letter by its number. Put the number in brackets: if x = 3, then 2x + 5 becomes 2(3) + 5 = 11.{{sc}}',
  'Words to symbols: “more than” → +, “less than” → −, “times” or “product” → ×, “twice” → 2×. So “5 more than 3 times a number x” is 3x + 5.'],
  gen(){const a=R(2,9),b=R(1,9),m=RR(0,1);if(RR(0,1)){const xv=R(-4,6),v=m?a*xv-b:a*xv+b,o=m?'−':'+';return{q:`If x = ${M(xv)}, find ${a}x ${o} ${b}`,a:v,h:'Replace x with its number, in brackets.',e:`${a}x ${o} ${b}<br>= ${a}(${M(xv)}) ${o} ${b}<br>= ${M(a*xv)} ${o} ${b}<br>= ${M(v)}`}}
  return{q:`Write as an expression: ${b} ${m?'less':'more'} than ${a} times a number x`,a:`${a}x${m?'-':'+'}${b}`,ex:1,h:'“times” multiplies; “more than” adds; “less than” subtracts.',e:`${a} times x = ${a}x<br>${b} ${m?'less':'more'} than that: ${a}x ${m?'−':'+'} ${b}`}}};
@@ -172,7 +172,7 @@ L.mul={t:'Multiplying and dividing by a monomial',w:1,learn:[
 L.bin={t:'Multiplying two binomials',w:1,learn:[
  'Multiply <b>every term in the first bracket by every term in the second</b>. That is 4 small products.',
  'Example: (x + 2)(x + 3) = x·x + x·3 + 2·x + 2·3 = x² + 3x + 2x + 6.',
- 'Then collect like terms: x² + 5x + 6. Picture it as the area of a rectangle with sides x + 2 and x + 3.<!--tl-->'],
+ 'Then collect like terms: x² + 5x + 6. Picture it as the area of a rectangle with sides x + 2 and x + 3.{{tl}}'],
  gen(){const p=LV<2?1:R(2,3),a=cf(),b=cf(),r=[p,p*b+a,a*b],px=p>1?p:'';
  return{q:`(${px}x ${sn(a)})(x ${sn(b)})`,a:pa(r),ex:1,simp:1,h:'Every term in the first bracket multiplies every term in the second. Then collect like terms.',e:`${px}x·x = ${fp([p,0,0])}<br>${px}x·${M(b)} = ${M(p*b)}x<br>${M(a)}·x = ${M(a)}x<br>${M(a)}·${M(b)} = ${M(a*b)}<br>Collect like terms: ${pa(r)}`}}};
 L.sp={t:'Special products and factorising',w:1,learn:[
@@ -186,7 +186,7 @@ L.sp={t:'Special products and factorising',w:1,learn:[
 /* ---------- Stage 5: equations ---------- */
 L.eq1={t:'Solving equations by balancing',w:1,learn:[
  'An equation is a balance. <b>Whatever you do to one side, do to the other.</b>',
- 'Solve 3x + 2 = 11. Undo the + 2 first: subtract 2 from both sides to get 3x = 9.<!--bs-->',
+ 'Solve 3x + 2 = 11. Undo the + 2 first: subtract 2 from both sides to get 3x = 9.{{bs}}',
  'Then undo the ×3: divide both sides by 3 to get x = 3. Check: 3(3) + 2 = 11 ✓'],
  gen(){const a=R(2,8),x=R(-6,9);if(RR(0,1)){const b=cf(),c=a*x+b;return{q:`${a}x ${sn(b)} = ${M(c)}. Find x.`,a:x,h:'Undo the + or − first, then undo the multiplication.',e:`${a}x ${sn(b)} = ${M(c)}<br>${b<0?'Add '+(-b):'Subtract '+b} on both sides: ${a}x = ${M(c-b)}<br>Divide both sides by ${a}: x = ${M(x)}`}}
  const k=R(-5,8),b=cf(),c=k+b;return{q:`x ÷ ${a} ${sn(b)} = ${M(c)}. Find x.`,a:a*k,h:'Undo the + or − first, then undo the division.',e:`x ÷ ${a} ${sn(b)} = ${M(c)}<br>${b<0?'Add '+(-b):'Subtract '+b} on both sides: x ÷ ${a} = ${M(k)}<br>Multiply both sides by ${a}: x = ${M(a*k)}`}}};
@@ -212,12 +212,12 @@ L.subj={t:'Changing the subject of a formula',w:1,learn:[
 /* ---------- widget: coordinate plotter ---------- */
 const plot=()=>`<div class="card"><b>Try it:</b> x <input type="range" id="px" min="-6" max="6" value="3"> <span id="pxv"></span> y <input type="range" id="py" min="-6" max="6" value="-2"> <span id="pyv"></span><svg viewBox="-7 -7 14 14" id="psvg" style="width:100%;max-width:340px;display:block"></svg><div id="pt" class="big"></div></div>`;
 function plInit(){const a=g('px');if(!a)return;const b=g('py'),s=g('psvg'),d=()=>{const x=+a.value,y=+b.value;g('pxv').textContent=M(x);g('pyv').textContent=M(y);let h='<g stroke="currentColor" stroke-opacity=".2" stroke-width=".05">';for(let i=-6;i<=6;i++)h+=`<line x1="${i}" x2="${i}" y1="-6" y2="6"/><line y1="${i}" y2="${i}" x1="-6" x2="6"/>`;
- h+=`</g><g stroke="currentColor" stroke-width=".12"><line x1="-6.5" x2="6.5" y1="0" y2="0"/><line y1="-6.5" y2="6.5" x1="0" x2="0"/></g><circle cx="${x}" cy="${-y}" r=".4" fill="#c8433a"/>`;s.innerHTML=h;const q=x&&y?(x>0?(y>0?1:4):(y>0?2:3)):0;g('pt').innerHTML=`(${M(x)}, ${M(y)}) is ${q?'in quadrant '+q:'on an axis'}`};s.onclick=e=>{const r=s.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*14-7),y=-Math.round((e.clientY-r.top)/r.height*14-7);if(Math.abs(x)<=6&&Math.abs(y)<=6){a.value=x;b.value=y;d()}};a.oninput=b.oninput=d;d()}
+ h+=`</g><g stroke="currentColor" stroke-width=".12"><line x1="-6.5" x2="6.5" y1="0" y2="0"/><line y1="-6.5" y2="6.5" x1="0" x2="0"/></g><circle cx="${x}" cy="${-y}" r=".4" fill="#c8433a"/>`;s.innerHTML=h;const q=x&&y?(x>0?(y>0?1:4):(y>0?2:3)):0;g('pt').innerHTML=`(${M(x)}, ${M(y)}) is ${q?'in quadrant '+q:'on an axis'}`};let dr=0;s.style.touchAction='none';s.onpointerdown=e=>{dr=1;s.onclick(e)};s.onpointermove=e=>{if(dr)s.onclick(e)};s.onpointerup=()=>dr=0;s.onclick=e=>{const r=s.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*14-7),y=-Math.round((e.clientY-r.top)/r.height*14-7);if(Math.abs(x)<=6&&Math.abs(y)<=6){a.value=x;b.value=y;d()}};a.oninput=b.oninput=d;d()}
 /* ---------- Stage 6: ratio, proportion, percentages ---------- */
 const PR=[[1,2],[2,3],[3,4],[3,5],[2,5],[4,5],[1,4],[5,6],[3,7],[2,7]];
 L.rat={t:'Simplifying and sharing ratios',w:1,learn:[
  'A <b>ratio</b> compares amounts: 6 red to 9 blue is 6 : 9. Like a fraction, divide both numbers by the same number to simplify: 6 : 9 = 2 : 3.',
- 'To <b>share</b> in a ratio: (1) add the parts, (2) divide the total by that to find one part, (3) multiply by each ratio number.<!--rb-->',
+ 'To <b>share</b> in a ratio: (1) add the parts, (2) divide the total by that to find one part, (3) multiply by each ratio number.{{rb}}',
  'Example: share 30 in the ratio 3 : 2. Parts = 5. One part = 30 ÷ 5 = 6. Shares: 3×6 = 18 and 2×6 = 12.'],
  gen(){const [a,b]=PR[RR(0,9)];if(RR(0,1)){const k=R(2,9);return{q:`Simplify the ratio ${a*k} : ${b*k}`,a:`${a}:${b}`,h:'Divide both numbers by the same number.',e:`Divide both by ${k}.<br>${a*k} : ${b*k} = ${a} : ${b}`}}
  const u=R(2,12),t=(a+b)*u;return{q:`Share ${t} in the ratio ${a} : ${b}. What is the larger share?`,a:Math.max(a,b)*u,h:'Add the parts, divide the total by that, then multiply.',e:`Parts: ${a} + ${b} = ${a+b}<br>One part: ${t} ÷ ${a+b} = ${u}<br>Larger share: ${Math.max(a,b)} × ${u} = ${Math.max(a,b)*u}`}}};
@@ -228,7 +228,7 @@ L.prop={t:'Proportion and scale drawing',w:1,learn:[
  gen(){const t3=RR(0,2);if(t3==2){const k=R(2,50),m=R(2,12);return{q:`A model uses the scale 1 : ${k}. A wall is ${m*k} cm long in real life. How long is it in the model (cm)?`,a:m,h:'Divide the real length by the scale number.',e:`Scale 1 : ${k} means real = model × ${k}<br>Model = ${m*k} ÷ ${k} = ${m} cm`}}if(t3==0){const n=R(2,8),m=n+R(1,6),p=R(5,30);return{q:`${n} pens cost ₹${n*p}. How much do ${m} pens cost (in ₹)?`,a:m*p,h:'Find the cost of 1 pen first.',e:`1 pen = ${n*p} ÷ ${n} = ${p}<br>${m} pens = ${m} × ${p} = ${m*p}`}}
  const sc=R(2,25),d=R(2,12);return{q:`On a map, 1 cm stands for ${sc} km. Two towns are ${d} cm apart on the map. How far apart are they in km?`,a:d*sc,h:'Multiply the map distance by the scale.',e:`1 cm = ${sc} km<br>${d} cm = ${d} × ${sc} = ${d*sc} km`}}};
 L.pct={t:'Percentages',w:1,learn:[
- '<b>Percent</b> means “out of 100”. 25% = 25/100 = 1/4.',
+ '<b>Percent</b> means “out of 100”. 25% = 25/100 = 1/4.{{pg}}',
  'To find a percentage of an amount, divide by 100 and multiply: 15% of 80 = 80 ÷ 100 × 15 = 12.',
  'A <b>discount</b> of 25% on ₹1000: the discount is 250, so you pay 1000 − 250 = ₹750.'],
  gen(){const ps=[5,10,15,20,25,30,40,50,60,75],p=ps[RR(0,9)],N=20*R(2,25),t=RR(0,2);
@@ -238,7 +238,7 @@ L.pct={t:'Percentages',w:1,learn:[
 /* ---------- Stage 7: coordinate geometry ---------- */
 L.cart={t:'The Cartesian plane',learn:[
  'The <b>Cartesian plane</b> has two number lines at right angles: the horizontal <b>x-axis</b> and the vertical <b>y-axis</b>. They cross at the <b>origin</b> (0, 0).',
- 'A point is written (x, y): <b>x first (left or right), then y (up or down)</b>.<!--pl-->',
+ 'A point is written (x, y): <b>x first (left or right), then y (up or down)</b>.{{pl}}',
  'The axes split the plane into 4 <b>quadrants</b>, numbered anticlockwise: 1 is (+, +), 2 is (−, +), 3 is (−, −), 4 is (+, −).',
  'Reflecting in the x-axis flips the sign of y. Reflecting in the y-axis flips the sign of x.'],
  gen(){const x=nz(-9,9),y=nz(-9,9),t=RR(0,2);
@@ -249,7 +249,7 @@ L.cart={t:'The Cartesian plane',learn:[
 const sq=(a,d)=>[0,1,2,3].map(i=>M(a+i*d)).join(', ');
 L.ap={t:'Arithmetic sequences',w:1,learn:[
  'A <b>sequence</b> is a list of numbers that follows a rule. In an <b>arithmetic sequence</b> you add the same number each time, the <b>common difference</b> d.',
- '3, 7, 11, 15, … has d = 4 (7 − 3 = 4). The next term is 15 + 4 = 19.<!--sb-->',
+ '3, 7, 11, 15, … has d = 4 (7 − 3 = 4). The next term is 15 + 4 = 19.{{sb}}',
  'The <b>nth term</b> is a + (n − 1)d, where a is the first term. The 10th term of 3, 7, 11, … is 3 + 9×4 = 39.'],
  gen(){const a=R(-5,20),d=R(2,9)*sg();if(RR(0,1))return{q:`Find the next term: ${sq(a,d)}, …`,a:a+4*d,h:'Find the common difference, then add it to the last term.',e:`d = ${M(a+d)} − ${P(a)} = ${M(d)}<br>Next term = ${M(a+3*d)} ${sn(d)} = ${M(a+4*d)}`};
  const n=R(6,15);return{q:`Find the ${n}th term of ${sq(a,d)}, …`,a:a+(n-1)*d,h:'Use nth term = a + (n − 1)d.',e:`a = ${M(a)}, d = ${M(d)}<br>${n}th term = a + (n − 1)d = ${M(a)} + ${n-1}×${P(d)}<br>= ${M(a+(n-1)*d)}`}}};
@@ -262,11 +262,16 @@ L.gp={t:'Geometric sequences',w:1,learn:[
 /* ---------- more widgets ---------- */
 const sl=(id,mn,mx,v)=>`<input type="range" id="${id}" min="${mn}" max="${mx}" value="${v}"> <span id="${id}v">${v}</span>`;
 const wire=(ids,f)=>{const e=ids.map(g);if(!e[0])return;const d=()=>{ids.forEach(i=>g(i+'v')&&(g(i+'v').textContent=g(i).value));f(...e.map(x=>+x.value))};e.forEach(x=>x.oninput=d);d()};
-const W=st=>(st.includes('<!--bs-->')?`<div class="card"><b>Try it:</b> do the same thing to both sides until x is alone.<div class="big" id="bq"></div><div class="row"><input type="text" id="bn" value="2" style="width:4em" aria-label="Number"><button id="b1">Add</button><button id="b2">Subtract</button><button id="b3">Multiply</button><button id="b4">Divide</button><button id="b5">New equation</button></div><div id="bh"></div></div>`:'')
- +(st.includes('<!--rb-->')?`<div class="card"><b>Try it:</b> parts ${sl('ra',1,7,3)} : ${sl('rb2',1,7,2)} total ${sl('rt',10,100,30)}<svg id="rsv" viewBox="0 0 300 36" style="width:100%"></svg><div id="rtx"></div></div>`:'')
- +(st.includes('<!--sb-->')?`<div class="card"><b>Try it:</b> first term ${sl('sa',-5,20,3)} difference d ${sl('sd',-6,9,4)}<div id="stx" style="margin-top:8px"></div></div>`:'')
- +(st.includes('<!--tl-->')?`<div class="card"><b>Try it:</b> (x + ${sl('ta',1,5,2)})(x + ${sl('tb2',1,5,3)})<svg id="tsv" viewBox="-2 -2 214 214" style="width:100%;max-width:300px;display:block"></svg><div id="ttx"></div></div>`:'');
-function wInit(){
+const W=st=>(st.includes('{{bs}}')?`<div class="card"><b>Try it:</b> do the same thing to both sides until x is alone.<div class="big" id="bq"></div><div class="row"><input type="text" id="bn" value="2" style="width:4em" aria-label="Number"><button id="b1">Add</button><button id="b2">Subtract</button><button id="b3">Multiply</button><button id="b4">Divide</button><button id="b5">New equation</button></div><div id="bh"></div></div>`:'')
+ +(st.includes('{{rb}}')?`<div class="card"><b>Try it:</b> parts ${sl('ra',1,7,3)} : ${sl('rb2',1,7,2)} total ${sl('rt',10,100,30)}<svg id="rsv" viewBox="0 0 300 36" style="width:100%"></svg><div id="rtx"></div></div>`:'')
+ +(st.includes('{{sb}}')?`<div class="card"><b>Try it:</b> first term ${sl('sa',-5,20,3)} difference d ${sl('sd',-6,9,4)}<div id="stx" style="margin-top:8px"></div></div>`:'')
+ +(st.includes('{{tl}}')?`<div class="card"><b>Try it:</b> (x + ${sl('ta',1,5,2)})(x + ${sl('tb2',1,5,3)})<svg id="tsv" viewBox="-2 -2 214 214" style="width:100%;max-width:300px;display:block"></svg><div id="ttx"></div></div>`:'')
+ +(st.includes('{{ft}}')?`<div class="card"><b>Try it:</b> divide by primes to build the factor tree.<div class="big" id="fn"></div><div class="row"><button id="fp2">÷ 2</button><button id="fp3">÷ 3</button><button id="fp5">÷ 5</button><button id="fp7">÷ 7</button><button id="fnew">New number</button></div><div id="ftx" style="margin-top:8px"></div></div>`:'')
+ +(st.includes('{{pg}}')?`<div class="card"><b>Try it:</b> ${sl('pp',0,100,25)}% of ${sl('pn',20,400,80)}<div id="pgd" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:260px;margin:8px 0"></div><div id="pgt" class="big"></div></div>`:'')
+ +(st.includes('{{fc}}')?`<div class="card"><b>Try it:</b> x = ${sl('fx',-5,10,3)} × ${sl('fa',2,9,2)} then + ${sl('fb',-9,9,5)}<div id="fct" class="big"></div></div>`:'')
+ +(st.includes('{{sr}}')?`<div class="card"><b>Try it:</b> number <input type="text" id="srn" value="36482" style="width:8em" aria-label="Number"> significant figures ${sl('srs',1,5,2)}<div id="srt" class="big"></div></div>`:'')
+ +(st.includes('{{sc}}')?`<div class="card"><b>Try it:</b> ${sl('ua',2,9,2)}x + ${sl('ub',1,9,5)} when x = ${sl('ux',-5,9,3)}<div id="uct" class="big"></div></div>`:'');
+function wInit(){wInit2();wInit3();
  if(g('bq')){let a,b,c,h;const f=n=>M(+n.toFixed(2)),show=()=>{g('bq').textContent=(a==1?'':f(a))+'x'+(b?(b<0?' − ':' + ')+f(Math.abs(b)):'')+' = '+f(c)+(a==1&&!b?'   ✓ solved!':'');g('bh').innerHTML=h.join('<br>')};
   const nw=()=>{const x=RR(2,9);a=RR(2,5);b=RR(1,9)*sg();c=a*x+b;h=[];show()};
   const op=k=>{const n=Math.abs(+g('bn').value);if(!n)return;if(k==1){b+=n;c+=n}else if(k==2){b-=n;c-=n}else if(k==3){a*=n;b*=n;c*=n}else{a/=n;b/=n;c/=n}
@@ -308,7 +313,7 @@ L.pat={t:'Patterns and rules',w:1,learn:[
 /* ---------- Khan-style interactive grid ---------- */
 let PTS=[];
 const GRID='<svg id="gs" viewBox="-11.5 -11.5 23 23" style="width:100%;max-width:420px;display:block;margin:8px 0;touch-action:manipulation;cursor:crosshair"></svg><div id="gt" class="sub"></div>';
-function gridInit(gq){const s=g('gs'),N=10;
+function gridInit(gq){if(gq.tiles)return tileInit(gq);if(gq.left)return matchInit(gq);if(gq.lines)return lineInit(gq);const s=g('gs'),N=10;
  const draw=()=>{let h='<rect x="-11.5" y="-11.5" width="23" height="23" fill="var(--card)"/><g stroke="currentColor" stroke-opacity=".15" stroke-width=".05">';
   for(let i=-N;i<=N;i++)h+=`<line x1="${i}" x2="${i}" y1="${-N}" y2="${N}"/><line y1="${i}" y2="${i}" x1="${-N}" x2="${N}"/>`;
   h+=`</g><g stroke="currentColor" stroke-width=".12"><line x1="-10.5" x2="10.5" y1="0" y2="0"/><line y1="-10.5" y2="10.5" x1="0" x2="0"/></g><g font-size=".8" text-anchor="middle" fill="currentColor">`;
@@ -318,7 +323,7 @@ function gridInit(gq){const s=g('gs'),N=10;
   if(PTS.length==2&&PTS[0].x!=PTS[1].x){const[a,b]=PTS,k=(b.y-a.y)/(b.x-a.x);h+=`<line x1="${-N}" y1="${-(a.y+k*(-N-a.x))}" x2="${N}" y2="${-(a.y+k*(N-a.x))}" stroke="#c8433a" stroke-width=".12"/>`}
   PTS.forEach(p=>h+=`<circle cx="${p.x}" cy="${-p.y}" r=".4" fill="#c8433a"/>`);s.innerHTML=h;
   g('gt').textContent=gq.click?(PTS.length?'You placed: '+PTS.map(p=>`(${M(p.x)}, ${M(p.y)})`).join(' and '):'Click the grid to place '+(gq.click=='two'?'two points on the line.':'the point.')):''};
- s.onclick=e=>{if(!gq.click)return;const r=s.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*23-11.5),y=-Math.round((e.clientY-r.top)/r.height*23-11.5);if(Math.abs(x)>N||Math.abs(y)>N)return;
+ let dr=0;s.style.touchAction='none';s.onpointerdown=e=>{dr=1;if(gq.click=='point')s.onclick(e)};s.onpointermove=e=>{if(dr&&gq.click=='point')s.onclick(e)};s.onpointerup=()=>dr=0;s.onclick=e=>{if(!gq.click)return;const r=s.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*23-11.5),y=-Math.round((e.clientY-r.top)/r.height*23-11.5);if(Math.abs(x)>N||Math.abs(y)>N)return;
   if(PTS.length>=(gq.click=='two'?2:1))PTS=[];PTS.push({x,y});draw()};draw()}
 const at=(P,x,y)=>P.length==1&&P[0].x==x&&P[0].y==y;
 L.grid={t:'Interactive grid: plot, read and graph',learn:[
@@ -333,19 +338,112 @@ L.grid={t:'Interactive grid: plot, read and graph',learn:[
  const t1=RR(1,3),t2=t1+RR(1,3),t3=t2+RR(1,3),d1=RR(3,8),d2=d1+RR(1,2),k=RR(0,2);
  return{q:`The blue graph shows a cyclist’s distance from home (y, km) against time (x, hours). ${['How far from home is the cyclist after '+t2+' hours?','How far from home is the cyclist after '+t3+' hours?','For how many hours is the cyclist stopped?'][k]}`,g:{line:[[0,0],[t1,d1],[t2,d1],[t3,d2]]},a:[d1,d2,t2-t1][k],h:'A flat part of the graph means the cyclist has stopped.',e:['Read up from '+t2+' on the x-axis to the line: '+d1+' km.','Read up from '+t3+' on the x-axis to the line: '+d2+' km.','The flat part runs from x = '+t1+' to x = '+t2+', so '+(t2-t1)+' hours.'][k]}}};
 const REV=['pat','idx','sci','terms','like','perim','sub'];
+/* ---------- algebra tiles (interactive) ---------- */
+const TILEUI='<div id="tl2"></div><div id="tlt" class="big"></div>';
+function tileInit(gq){const box=g('tl2'),T=[['x²','#2f5bd1',56,56,'#fff'],['x','#1f8a5b',56,22,'#fff'],['1','#f2b705',22,22,'#1b2a4a']];
+ const draw=()=>{let h='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:64px">';
+  PTS.forEach((c,i)=>{for(let k=0;k<Math.abs(c);k++)h+=`<div style="width:${T[i][2]}px;height:${T[i][3]}px;background:${c<0?'transparent':T[i][1]};border:3px ${c<0?'dashed #c8433a':'solid '+T[i][1]};display:grid;place-items:center;font-size:12px;color:${c<0?'#c8433a':T[i][4]}">${c<0?'−':''}${T[i][0]}</div>`});
+  h+='</div>';if(gq.click)h+='<div class="row">'+T.map((t,i)=>`<button data-t="${i}" data-d="1">+ ${t[0]}</button><button data-t="${i}" data-d="-1">− ${t[0]}</button>`).join('')+'<button id="tclr">Clear</button></div><p class="sub">A positive and a negative tile of the same kind cancel (a zero pair).</p>';
+  box.innerHTML=h;g('tlt').innerHTML=PTS.some(c=>c)?fp(PTS):'(no tiles yet)';
+  if(gq.click){box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{PTS[+b.dataset.t]+=+b.dataset.d;draw()});g('tclr').onclick=()=>{PTS=[0,0,0];draw()}}};
+ PTS=gq.show?gq.show.slice():[0,0,0];draw()}
+L.tiles={t:'Algebra tiles',w:1,learn:[
+ 'Algebra tiles make expressions visible. A big square is <b>x²</b>, a long rectangle is <b>x</b>, and a small square is <b>1</b>. Solid tiles are positive and dashed red tiles are negative.',
+ 'The expression 2x² − x + 3 is 2 big squares, 1 negative rectangle and 3 small squares.',
+ 'A positive tile and a negative tile of the same kind make a <b>zero pair</b>. They cancel, which is exactly how collecting like terms works.'],
+ gen(){const a=R(1,3)*sg(),b=RR(-3,3),c=RR(-4,4),n=[a,b,c];
+ if(RR(0,1))return{q:`Build ${fp(n)} with the tiles.`,g:{tiles:1,click:'tiles'},sol:n,chk:P=>P[0]==a&&P[1]==b&&P[2]==c,a:pa(n),h:'x² tiles first, then x tiles, then the small squares. Use − for negative tiles.',e:`${Math.abs(a)} ${a<0?'negative ':''}x² tile(s), ${Math.abs(b)} ${b<0?'negative ':''}x tile(s), ${Math.abs(c)} ${c<0?'negative ':''}unit tile(s)<br>= ${pa(n)}`};
+ return{q:'Write the expression shown by the tiles.',g:{tiles:1,show:n},a:pa(n),ex:1,simp:1,h:'Count each kind of tile. Dashed red tiles are negative.',e:`Counting each kind of tile gives ${pa(n)}`}}};
+/* ---------- flow charts ---------- */
+L.flow={t:'Flow charts and expressions',w:1,learn:[
+ 'A <b>flow chart</b> shows the steps applied to an input. Input x → × 3 → + 4 → output means the output is 3x + 4.{{fc}}',
+ 'Order matters. x → + 4 → × 3 gives 3(x + 4), which is 3x + 12. Add first, then multiply, so brackets are needed.',
+ 'To <b>work backwards</b> from an output, undo each step in reverse order. The opposite of × is ÷, and the opposite of + is −.'],
+ gen(){const a=R(2,9),b=R(1,9),m=RR(0,1),o=m?'−':'+',t=RR(0,3);
+ if(t==0)return{q:`Flow chart: x → × ${a} → ${o} ${b} → output. Write the output as an expression in x.`,a:`${a}x${m?'-':'+'}${b}`,ex:1,simp:1,h:'Multiply x by the number first, then add or subtract.',e:`x → ${a}x → ${a}x ${o} ${b}`};
+ if(t==1){const x=R(-4,8),r=m?a*x-b:a*x+b;return{q:`Flow chart: x → × ${a} → ${o} ${b} → output. What is the output when x = ${M(x)}?`,a:r,h:'Do the steps in order with your number.',e:`${M(x)} → ${M(a*x)} → ${M(r)}`}}
+ if(t==2)return{q:`Flow chart: x → ${o} ${b} → × ${a} → output. Write the output as an expression in x (brackets are allowed).`,a:`${a}(x${m?'-':'+'}${b})`,ex:1,h:'The first step happens first, so it goes inside brackets.',e:`x → x ${o} ${b} → ${a}(x ${o} ${b})`};
+ const x=R(-4,8),c=a*x+b;return{q:`Flow chart: x → × ${a} → + ${b} → output. The output is ${M(c)}. Find x by working backwards.`,a:x,h:'Undo the steps in reverse order.',e:`${M(c)} → subtract ${b} = ${M(c-b)} → divide by ${a} = ${M(x)}`}}};
+function wInit2(){
+ if(g('fn')){let n0,n,f;const show=m=>{g('fn').textContent=`${n0} = ${f.length?f.join(' × ')+(n>1?' × '+n:''):n}`;const c={};f.forEach(p=>c[p]=(c[p]||0)+1);
+  g('ftx').innerHTML=n==1?`Every prime has a partner, so √${n0} = ${Object.keys(c).map(p=>Math.pow(p,c[p]/2)).reduce((a,b)=>a*b,1)}`:(m||'')};
+  const nw=()=>{n0=[36,64,100,144,196,225,324,400,576][RR(0,8)];n=n0;f=[];show('Click a prime that divides the number.')};
+  [2,3,5,7].forEach(p=>g('fp'+p).onclick=()=>{if(n%p){show(p+' does not divide '+n+'.');return}f.push(p);n/=p;show('')});g('fnew').onclick=nw;nw()}
+ wire(['pp','pn'],(p,n)=>{let h='';for(let i=0;i<100;i++)h+=`<i style="aspect-ratio:1;background:${i<p?'#2f5bd1':'var(--grid)'}"></i>`;g('pgd').innerHTML=h;g('pgt').innerHTML=`${p}% of ${n} = ${+(p*n/100).toFixed(2)}`});
+ wire(['fx','fa','fb'],(x,a,b)=>{g('fct').innerHTML=`x = ${M(x)} → × ${a} → ${M(x*a)} → ${b<0?'−':'+'} ${Math.abs(b)} → <b>${M(x*a+b)}</b><br>Expression: ${a}x ${b<0?'−':'+'} ${Math.abs(b)}`})}
+/* ---------- tap-to-answer line lists: spot the mistake, put in order ---------- */
+const LINEUI='<div id="ln"></div>';
+function lineInit(gq){const box=g('ln'),ord=gq.mode=='order';PTS=[];
+ const draw=()=>{box.innerHTML=gq.lines.map((t,i)=>{const k=PTS.indexOf(i);return `<button data-i="${i}" style="display:block;width:100%;text-align:left;margin:6px 0;${k>=0?'background:var(--pen);color:#1b2a4a;':''}">${ord&&k>=0?'<b>'+(k+1)+'.</b> ':''}${t}</button>`}).join('')+(ord?'<div class="row"><button id="lrs">Reset order</button></div>':'');
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ord){if(!PTS.includes(i))PTS.push(i)}else PTS=[i];draw()});if(ord)g('lrs').onclick=()=>{PTS=[];draw()}};draw()}
+L.spot={t:'Spot the mistake',learn:[
+ 'Checking work is a skill. Read a solution <b>line by line from the top</b>. The first line that is wrong is where the mistake started.',
+ 'Common slips: not changing the sign when moving a term, mixing up + and − with negatives, multiplying instead of dividing, and getting a term wrong when expanding brackets.',
+ 'Click the first line that has a mistake. Finding one is a great way to remember the rule.'],
+ gen(){const t=RR(0,2),bad=RR(0,1);let lines,k,why;
+ if(t==0){const a=R(2,8),x=nz(-6,9),b=cf(),c=a*x+b,v1=bad?c+b:c-b,v2=bad?+(v1/a).toFixed(2):(c-b)*a;
+  lines=[`${a}x ${sn(b)} = ${M(c)}`,`${b<0?'Add '+(-b):'Subtract '+b} on both sides: ${a}x = ${M(v1)}`,`Divide both sides by ${a}: x = ${M(v2)}`];k=bad?1:2;
+  why=bad?`${M(c)} ${b<0?'+':'−'} ${Math.abs(b)} = ${M(c-b)}, not ${M(c+b)}. The sign was not changed.`:`${M(c-b)} ÷ ${a} = ${M(x)}, not ${M((c-b)*a)}. The student multiplied instead of dividing.`}
+ else if(t==1){const a=cf(),c=cf(),p=nz(-9,9),d=nz(-9,9),X=bad?a-c:a+c,N=bad?p+d:p-d;
+  lines=[`Simplify: ${M(a)}x ${sn(p)} ${sn(c)}x ${sn(d)}`,`x terms: ${M(a)}x ${sn(c)}x = ${M(X)}x`,`numbers: ${M(p)} ${sn(d)} = ${M(N)}`,`Answer: ${fp([X,N])}`];k=bad?1:2;
+  why=bad?`${M(a)}x ${sn(c)}x = ${M(a+c)}x. The sign of the second term was ignored.`:`${M(p)} ${sn(d)} = ${M(p+d)}, not ${M(p-d)}.`}
+ else{const a=R(2,9)*sg(),b=R(2,9)*sg();
+  lines=[`(x ${sn(a)})(x ${sn(b)})`,`x² ${sn(b)}x ${sn(a)}x ${sn(bad?a+b:a*b)}`,`= ${fp(bad?[1,a+b,a+b]:[1,a-b,a*b])}`];k=bad?1:2;
+  why=bad?`The last term is ${M(a)} × ${P(b)} = ${M(a*b)}, not ${M(a+b)}. Multiply the numbers, don’t add.`:`The x terms ${sn(b)}x and ${sn(a)}x add to ${M(a+b)}x, not ${M(a-b)}x.`}
+ return{q:'Here is a student’s solution. Click the <b>first line</b> that contains a mistake.',g:{click:'pick',lines},sol:[k],chk:P=>P.length==1&&P[0]==k,a:'line '+(k+1),h:'Check each line against the one before it.',e:why}}};
+L.order={t:'Put the steps in order',learn:[
+ 'A good solution reads like a story: it starts with the problem, changes one thing per line, and ends with the answer.',
+ 'For equations the order is: write the equation, undo the + or −, undo the × or ÷, then check.',
+ 'Tap the lines one by one in the order you would write them. Use “Reset order” to start again.'],
+ gen(){const t=RR(0,2);let c;
+ if(t==0){const a=R(2,8),x=nz(-6,9),b=cf(),v=a*x+b;c=[`${a}x ${sn(b)} = ${M(v)}`,`${b<0?'Add '+(-b):'Subtract '+b} on both sides: ${a}x = ${M(v-b)}`,`Divide both sides by ${a}: x = ${M(x)}`,`Check: ${a}(${M(x)}) ${sn(b)} = ${M(v)} ✓`]}
+ else if(t==1){const a=R(2,9),b=R(2,9),d=R(2,9),e=R(2,9);c=[`${a} + ${b} × ${d} − ${e}`,`= ${a} + ${b*d} − ${e}`,`= ${a+b*d} − ${e}`,`= ${a+b*d-e}`]}
+ else{const a=R(2,9),b=R(2,9);c=[`(x + ${a})(x + ${b})`,`= x² + ${b}x + ${a}x + ${a*b}`,`= x² + ${a+b}x + ${a*b}`]}
+ let ix;do{ix=c.map((_,i)=>i).sort(()=>Math.random()-.5)}while(ix.every((v,i)=>v==i));
+ const lines=ix.map(i=>c[i]),sol=c.map((_,j)=>ix.indexOf(j));
+ return{q:'These steps are mixed up. Tap them in the correct order, from first to last.',g:{click:'order',mode:'order',lines},sol,chk:P=>P.length==sol.length&&P.every((v,i)=>v==sol[i]),a:'the order shown in the model working',h:'Start with the problem itself, then follow each operation in turn.',e:c.join('<br>')}}};
+const bump=()=>{const d=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();if(save.d!==d){save.st=save.d===y?(save.st||0)+1:1;save.d=d}save.tot=(save.tot||0)+1;store()};
+function wInit3(){
+ if(g('srn')){const d=()=>{const x=Number(g('srn').value),n=+g('srs').value;g('srsv').textContent=n;if(!isFinite(x)||!x){g('srt').textContent='Type a number.';return}
+  const dg=String(Math.abs(x)).replace('.','').replace(/^0+/,'');g('srt').innerHTML=`Keep <b>${dg.slice(0,n)}</b>${dg.slice(n)?'<span style="opacity:.5">'+dg.slice(n)+'</span>':''}. Next digit: ${dg[n]||0} → ${dg[n]>=5?'round up':'stay'}.<br>${x} → <b>${Number(x.toPrecision(n))}</b>`};g('srn').oninput=g('srs').oninput=d;d()}
+ wire(['ua','ub','ux'],(a,b,x)=>{g('uct').innerHTML=`${a}x + ${b} when x = ${M(x)}:<br>${a}(${M(x)}) + ${b} = ${M(a*x)} + ${b} = <b>${M(a*x+b)}</b>`})}
+/* ---------- matching game ---------- */
+const MATCHUI='<div id="mt"></div>';
+function matchInit(gq){const box=g('mt'),C=['#2f5bd1','#1f8a5b','#f2b705','#c8433a'];PTS=[];let sel=-1;
+ const draw=()=>{const po=(sd,i)=>{for(let k=0;k<PTS.length;k+=2)if(PTS[k+sd]===i)return k/2;return -1};
+  const col=(arr,sd)=>`<div style="flex:1">${arr.map((t,i)=>{const p=po(sd,i);return `<button data-s="${sd}" data-i="${i}" style="display:block;width:100%;margin:6px 0;${p>=0?'border-color:'+C[p]+';border-width:5px;':''}${sd==0&&sel==i?'background:var(--pen);color:#1b2a4a;':''}">${t}</button>`}).join('')}</div>`;
+  box.innerHTML=`<div style="display:flex;gap:14px">${col(gq.left,0)}${col(gq.right,1)}</div><div class="row"><button id="mrs">Reset</button></div>`;
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const sd=+b.dataset.s,i=+b.dataset.i;if(sd==0){if(po(0,i)<0)sel=i}else if(sel>=0&&po(1,i)<0){PTS.push(sel,i);sel=-1}draw()});g('mrs').onclick=()=>{PTS=[];sel=-1;draw()}};draw()}
+L.match={t:'Matching game',learn:[
+ 'Matching builds speed. Work out each value first, then pair it up.',
+ 'Tap an item on the left, then tap its partner on the right. Pairs get a coloured border. Tap “Reset” to start again.'],
+ gen(){let left,vals,q;
+ if(RR(0,1)){const k=RR(-3,5);let ex;do{ex=[0,1,2,3].map(()=>[R(2,6),cf()]);vals=ex.map(([a,b])=>a*k+b)}while(new Set(vals).size<4);left=ex.map(([a,b])=>`${a}x ${sn(b)}`);q=`Match each expression to its value when x = ${M(k)}.`}
+ else{let pr;do{pr=[0,1,2,3].map(()=>[R(2,5),R(2,4)]);vals=pr.map(([b,n])=>b**n)}while(new Set(vals).size<4);left=pr.map(([b,n])=>sup(b,n));q='Match each power to its value.'}
+ const ix=[0,1,2,3].sort(()=>Math.random()-.5),right=ix.map(i=>M(vals[i])),map=left.map((_,l)=>ix.indexOf(l)),sol=[].concat(...map.map((r,l)=>[l,r]));
+ return{q,g:{click:'match',left,right},sol,chk:P=>P.length==8&&P.every((v,i)=>i%2?v==map[P[i-1]]:true),a:'the pairs shown below',h:'Work out each value first, then pair it up.',e:left.map((t,l)=>`${t} = ${right[map[l]]}`).join('<br>')}}};
+/* ---------- sprint, worksheet, ask why ---------- */
+let TM=0;const SP=['int','abs','sq','exp','sci','idx'];
+const askWhy=()=>{g('tp').hidden=false;g('tq').value=('Explain the idea behind this step by step, without giving the final answer: '+(CUR.q||CUR.stepText||'')).slice(0,500);g('ts').click()};
+function sprintEnd(){clearInterval(TM);const n=SESS.n,c=SESS.c;save.best=Math.max(save.best||0,c);store();
+ app.innerHTML=`<button class="back" id="bk">Back to all lessons</button><h1>Time’s up!</h1><div class="card"><div class="big">${c} right first time, out of ${n} answered</div><p>Best sprint: ${save.best}</p></div><div class="row"><button class="go" id="again">Go again</button></div>`;
+ g('bk').onclick=home;g('again').onclick=()=>{SESS={n:0,c:0,lab:'60-second sprint',t:Date.now()+60000};practice(SP)}}
+function worksheet(){const qs=[];while(qs.length<12){const id=ALL[RR(0,ALL.length-1)];LV=lvl(id);const q=L[id].gen();if(!q.g)qs.push(q)}
+ app.innerHTML=`<div class="noprint row"><button class="back" id="bk">Back to all lessons</button><button class="go" id="pr2">Print</button></div><h1>Maths practice sheet</h1><p>Name: ______________ Date: __________<br>Show every step on its own line.</p><ol>${qs.map(q=>`<li style="margin:14px 0 56px">${q.q}</li>`).join('')}</ol><div style="page-break-before:always"><h2>Answers</h2><ol>${qs.map(q=>`<li>${String(q.a).replace(/-/g,'−')}</li>`).join('')}</ol></div>`;
+ g('bk').onclick=home;g('pr2').onclick=()=>window.print()}
 Object.values(L).forEach(l=>{if(l.w)l.learn.push(WK)});
 const STAGES=[
  {n:'1. Number sense',ls:['int','abs','bod']},
  {n:'2. Powers and roots',ls:['sq','exp','sci','sf','idx']},
- {n:'3. Algebra language',ls:['terms','sub','like','perim']},
- {n:'4. Polynomials',ls:['deg','add','mul','bin','sp']},
- {n:'5. Equations',ls:['eq1','eq2','form','subj']},
+ {n:'3. Algebra language',ls:['terms','sub','like','perim','flow','match']},
+ {n:'4. Polynomials',ls:['deg','tiles','add','mul','bin','sp']},
+ {n:'5. Equations',ls:['eq1','eq2','form','subj','spot','order']},
  {n:'6. Ratio and proportion',ls:['rat','prop','pct']},
  {n:'7. Coordinate geometry',ls:['cart','grid']},
  {n:'8. Sequences',ls:['ap','gp','pat']}];
 
 /* ---------- progress, levels ---------- */
-const app=document.getElementById('app'),g=x=>document.getElementById(x),LN=['','easy','medium','hard'],strip=t=>t.replace(/<[^>]+>/g,'');
+const app=document.getElementById('app'),g=x=>document.getElementById(x),LN=['','easy','medium','hard'],strip=t=>t.replace(/<[^>]+>|\{\{\w+\}\}/g,'');
 const ALL=STAGES.flatMap(x=>x.ls||[]);let CUR={},SESS=null;
 const hist=id=>(save.h||{})[id]||[],rec=(id,v)=>{save.h=save.h||{};save.h[id]=hist(id).concat(v).slice(-8);store()};
 const acc=id=>{const h=hist(id);return h.length?h.reduce((a,b)=>a+b,0)/h.length:null};
@@ -355,35 +453,35 @@ const done=id=>(save[id]||0)>=NEED,weak=()=>ALL.filter(id=>hist(id).length>=3&&a
 const expand=()=>`<div class="card"><b>Try it:</b> base <input type="range" id="eb" min="2" max="9" value="5"> <span id="ebv"></span> exponent <input type="range" id="ee" min="0" max="6" value="3"> <span id="eev"></span><div id="et" class="big"></div></div>`;
 function exInit(){const b=g('eb');if(!b)return;const e=g('ee'),d=()=>{const x=+b.value,n=+e.value;g('ebv').textContent=x;g('eev').textContent=n;g('et').innerHTML=`${sup(x,n)} = ${n?Array(n).fill(x).join(' × '):'1 (no factors)'} = <b>${x**n}</b>`};b.oninput=e.oninput=d;d()}
 /* ---------- views ---------- */
-function home(){CUR={};SESS=null;const wk=weak();
+function home(){clearInterval(TM);CUR={};SESS=null;const wk=weak();
  let h=`<h1>Maths from the Basics</h1><p class="sub">Learn a lesson, then practise it. Questions get easier or harder to match how you are doing.</p>
- ${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div>`;
+ ${save.tot?`<p><span class="pill">★ ${save.tot} correct${save.st>1?' · '+save.st+'-day streak':''}</span></p>`:''}${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button><button data-mix="sprint">60-second sprint</button><button id="ws">Printable worksheet</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div>`;
  STAGES.forEach((s,i)=>{h+=`<h2>${s.n}</h2>`;if(s.soon){h+=`<div class="card soon">${s.soon}<br><span class="pill">coming next</span></div>`;return}
   h+='<div class="lessons">';s.ls.forEach(id=>{const c=Math.min(save[id]||0,NEED);h+=`<div class="les"><span>${L[id].t}${c>=NEED?' ✓':''}</span><span class="row"><span class="bar"><i style="width:${c/NEED*100}%"></i></span><button data-l="${id}">Learn</button><button data-p="${id}">Practise</button></span></div>`});
   h+=`</div><div class="row"><button data-mix="s${i}">Practise this chapter</button></div>`});
  app.innerHTML=h;
- g('pl').onclick=placement;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
+ g('pl').onclick=placement;g('ws').onclick=worksheet;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>practice(b.dataset.p));
- app.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{const k=b.dataset.mix,st=STAGES[+k.slice(1)]||{},e={all:['All chapters',ALL],weak:['My weak spots',wk],rev:['SA1 revision',REV]}[k]||[st.n,st.ls];SESS={n:0,c:0,lab:e[0]};practice(e[1])})}
+ app.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{const k=b.dataset.mix,st=STAGES[+k.slice(1)]||{},e={all:['All chapters',ALL],weak:['My weak spots',wk],rev:['SA1 revision',REV],sprint:['60-second sprint',SP]}[k]||[st.n,st.ls];SESS={n:0,c:0,lab:e[0],t:k=='sprint'?Date.now()+60000:0};practice(e[1])})}
 function learn(id,i){const l=L[id],st=l.learn[i];CUR={id,step:i,stepText:strip(st)};
- let h=`<button class="back" id="bk">Back to all lessons</button><h1>${l.t}</h1><p class="sub">Step ${i+1} of ${l.learn.length}</p><div class="card step">${st.replace(/<!--\w+-->/g,'')}</div>${st.includes('<!--nl-->')?numberLine():''}${st.includes('<!--ex-->')?expand():''}${st.includes('<!--pl-->')?plot():''}${W(st)}<div class="row">`;
+ let h=`<button class="back" id="bk">Back to all lessons</button><h1>${l.t}</h1><p class="sub">Step ${i+1} of ${l.learn.length}</p><div class="card step">${st.replace(/\{\{\w+\}\}/g,'')}</div>${st.includes('{{nl}}')?numberLine():''}${st.includes('{{ex}}')?expand():''}${st.includes('{{pl}}')?plot():''}${W(st)}<div class="row">`;
  if(i>0)h+='<button id="pv">Previous</button>';
  h+=i<l.learn.length-1?'<button class="go" id="nx">Next</button>':'<button class="go" id="pr">Start practice</button>';
- app.innerHTML=h+'</div>';g('bk').onclick=home;nlInit();exInit();plInit();wInit();
- if(g('pv'))g('pv').onclick=()=>learn(id,i-1);if(g('nx'))g('nx').onclick=()=>learn(id,i+1);if(g('pr'))g('pr').onclick=()=>practice(id)}
-function practice(src){const ids=[].concat(src),id=ids[RR(0,ids.length-1)],l=L[id],mix=ids.length>1;LV=lvl(id);const q=l.gen();PTS=[];let tries=0,ft=true;
- CUR={id,q:strip(q.q),tries:0,wrong:[]};
+ h+='<button id="ay">Explain this step</button>';app.innerHTML=h+'</div>';g('bk').onclick=home;nlInit();exInit();plInit();wInit();
+ if(g('pv'))g('pv').onclick=()=>learn(id,i-1);if(g('nx'))g('nx').onclick=()=>learn(id,i+1);if(g('pr'))g('pr').onclick=()=>practice(id);g('ay').onclick=askWhy}
+function practice(src){clearInterval(TM);if(SESS&&SESS.t&&Date.now()>SESS.t)return sprintEnd();const ids=[].concat(src),id=ids[RR(0,ids.length-1)],l=L[id],mix=ids.length>1;LV=lvl(id);const q=l.gen();PTS=[];let tries=0,ft=true;
+ CUR={id,q:strip(q.q)+(q.g&&q.g.lines?' | '+q.g.lines.map(strip).join(' ; '):''),tries:0,wrong:[]};
  app.innerHTML=`<button class="back" id="bk">Back to all lessons</button><h1>${mix?(SESS?SESS.lab:'Mixed practice'):l.t}</h1><p class="sub">${mix?l.t+(SESS?' · '+SESS.c+' of '+SESS.n+' right first time':''):Math.min(save[id]||0,NEED)+' of '+NEED+' correct'} · ${LN[LV]}</p>
- <div class="card"><div class="big">${q.q}</div>${q.g?GRID:''}${l.w?'<textarea id="wk" rows="4" aria-label="Your working" placeholder="Show your work: write each step on a new line"></textarea>':''}<div class="row"><input type="text" id="in" autocomplete="off" aria-label="Final answer" placeholder="Final answer" ${q.g&&q.g.click?'hidden':''}><button class="go" id="ck">Check</button><button id="hn">Hint</button></div><div id="fb"></div></div>`;
- if(q.g)gridInit(q.g);const fb=g('fb'),next=()=>practice(ids),norm=t=>t.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-');g('bk').onclick=home;g('in').focus();
+ <div class="card"><div class="big">${q.q}</div>${q.g?(q.g.tiles?TILEUI:q.g.lines?LINEUI:q.g.left?MATCHUI:GRID):''}${l.w?'<textarea id="wk" rows="4" aria-label="Your working" placeholder="Show your work: write each step on a new line"></textarea>':''}<div class="row"><input type="text" id="in" autocomplete="off" aria-label="Final answer" placeholder="Final answer" ${q.g&&q.g.click?'hidden':''}><button class="go" id="ck">Check</button><button id="hn">Hint</button><button id="ay">Ask why</button></div><div id="fb"></div></div>`;
+ if(q.g)gridInit(q.g);if(SESS&&SESS.t){g('bk').insertAdjacentHTML('afterend','<span id="tmr" class="pill" style="margin-left:12px"></span>');const tk=()=>{const r=Math.ceil((SESS.t-Date.now())/1000);g('tmr').textContent=r>0?r+'s left':'Time!';if(r<=0)sprintEnd()};tk();TM=setInterval(tk,500)}const fb=g('fb'),next=()=>practice(ids),norm=t=>t.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-');g('bk').onclick=home;g('in').focus();
  const ok=v=>{if(q.g&&q.g.click)return q.chk(PTS);if(q.ex)return okx(v,q);const a=norm(v),b=String(q.a);return a===b||(a!==''&&!isNaN(a)&&!isNaN(b)&&Number(a)===Number(b))};
  const check=()=>{const gc=q.g&&q.g.click,v=gc?'x':g('in').value;if(gc&&!PTS.length){fb.innerHTML='<div class="fb no">Click on the grid to place your answer first.</div>';return}if(!v.trim()){fb.innerHTML='<div class="fb no">Type an answer first.</div>';return}
   if(l.w){const w=g('wk').value.trim();if(w.length<4){fb.innerHTML='<div class="fb no">Write your steps in the box first, one per line. Then check your final answer.</div>';return}CUR.work=w.slice(0,300)}
-  if(ok(v)){if(ft)rec(id,1);save[id]=(save[id]||0)+1;store();if(SESS){SESS.n++;if(ft)SESS.c++}
+  if(ok(v)){if(ft)rec(id,1);save[id]=(save[id]||0)+1;store();bump();if(SESS){SESS.n++;if(ft)SESS.c++}
    fb.innerHTML=`<div class="fb ok"><b>Correct.</b>${l.w?' Compare with the model working:<br>':' '}${q.e}${save[id]===NEED?'<br><b>Lesson complete!</b>':''}</div><div class="row"><button class="go" id="nq">Next question</button></div>`;g('ck').disabled=true;g('nq').onclick=next;g('nq').focus()}
-  else{tries++;CUR.tries=tries;CUR.wrong.push(gc?PTS.map(p=>'('+p.x+','+p.y+')').join(''):v.slice(0,20));if(ft){rec(id,0);ft=false}const rev=tries>=2;if(rev){CUR.answer=String(q.a);if(SESS)SESS.n++}
+  else{tries++;CUR.tries=tries;CUR.wrong.push(gc?PTS.map(p=>typeof p=='object'?'('+p.x+','+p.y+')':'#'+p).join(''):v.slice(0,20));if(ft){rec(id,0);ft=false}const rev=tries>=2;if(rev){CUR.answer=String(q.a);if(SESS)SESS.n++}
    fb.innerHTML=`<div class="fb no">Not quite. ${rev?'The answer is <b>'+M(q.a)+'</b>. '+q.e:'Have another go, tap Hint, or ask the tutor.'}</div>`+(rev?'<div class="row"><button class="go" id="nq">Next question</button></div>':'');if(rev){g('ck').disabled=true;g('nq').onclick=next}}};
- g('ck').onclick=check;g('in').onkeydown=e=>{if(e.key==='Enter'&&!g('ck').disabled)check()};g('hn').onclick=()=>{fb.innerHTML=`<div class="fb ok">Hint: ${q.h}</div>`}}
+ g('ck').onclick=check;g('in').onkeydown=e=>{if(e.key==='Enter'&&!g('ck').disabled)check()};g('ay').onclick=askWhy;g('hn').onclick=()=>{fb.innerHTML=`<div class="fb ok">Hint: ${q.h}</div>`}}
 /* ---------- tutor (needs /api/tutor on Vercel) ---------- */
 function ctx(){const t=i=>L[i].t;return{known:ALL.filter(done).map(t),weak:weak().map(t),
  inProgress:ALL.filter(i=>!done(i)&&hist(i).length).map(i=>`${t(i)}: ${Math.round(acc(i)*100)}% recent, ${LN[lvl(i)]}`),
