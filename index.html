@@ -40,8 +40,10 @@ sup{font-size:.7em}
 <script>
 let LV=2;const SC=[0,.6,1,1.5],RR=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),R=(a,b)=>{const s=SC[LV];a=a<0?Math.round(a*s):a;return RR(a,Math.max(a+1,Math.round(b*s)))},P=n=>n<0?`(−${-n})`:n,M=n=>String(n).replace('-','−');
 const sup=(b,e)=>`${b}<sup>${M(e)}</sup>`;
-let save={};try{save=JSON.parse(localStorage.getItem('mb')||'{}')}catch(e){}
-const store=()=>{try{localStorage.setItem('mb',JSON.stringify(save))}catch(e){}};
+let KID=null;try{KID=JSON.parse(localStorage.getItem('kid')||'null')}catch(e){}
+const SK=KID&&KID.id=='k2'?'mb-k2':'mb';/* each student's work is saved separately */
+let save={};try{save=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem(SK,JSON.stringify(save))}catch(e){}};
 const NEED=5;
 
 /* ---------- widgets ---------- */
@@ -627,7 +629,8 @@ g('ts').onclick=async()=>{const m=g('tq').value.trim();if(!m)return;g('tr').text
  catch(e){g('tr').textContent='The tutor isn’t connected yet. It needs the Vercel function and a Gemini key (see the setup steps).'}};
 </script>
 <script src="exam-questions.js"></script>
+<script src="bio-questions.js"></script>
 <script src="focus.js"></script>
 <script src="exam.js"></script>
 <script src="live.js"></script>
-<script>if(!examResume()){if(/^#(live|parent)$/.test(location.hash))xLive();else home()}</script></body></html>
+<script src="kids.js"></script></body></html>
