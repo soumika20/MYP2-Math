@@ -23,6 +23,9 @@ function clean(b) {
   if (!int(b.i, b.qs.length - 1) || !int(b.left, 600)) return null;
   const marks = ['ok', 'part', 'wrong', 'blank', ''];
   return { id: b.id, i: b.i, left: b.left, done: b.done ? 1 : 0, retest: b.retest ? 1 : 0,
+    evn: int(b.evn, 9999) ? b.evn : 0, sh: int(b.sh, 9999) ? b.sh : 0, nofs: b.nofs ? 1 : 0,
+    ev: (Array.isArray(b.ev) ? b.ev.slice(-30) : []).filter(e => e && ['hide', 'blur', 'fs', 'reload', 'shot'].includes(e.k) && int(e.q, 59) && int(e.ago, 864000) && (e.s === -1 || int(e.s, 864000)))
+      .map(e => ({ k: e.k, q: e.q, s: e.s, at: Date.now() - e.ago * 1000 })),
     q: text(b.q, 400), chosen: text(b.chosen, 400),
     qs: b.qs.map(x => ({ s: int(x && x.s, 6) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '' })) };
 }
