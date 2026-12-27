@@ -12,15 +12,15 @@ function kidLogin(msg){clearInterval(TM);xTools(false);document.title='Sign in';
    if(r.status==401)m='That username or password is not right.';if(r.status==429)m='Too many wrong tries. Wait 15 minutes.'}catch(e){}
   if(g('ke')){g('ke').innerHTML=`<div class="fb no">${m}</div>`;g('kb').disabled=false}}}
 function homeBio(){clearInterval(TM);CUR={};SESS=null;
- app.innerHTML=`<h1>Biology: Life Processes</h1><p class="sub">Class 10 CBSE, harder level.</p><div class="card"><b>Thinking exam</b><p class="sub" style="margin:.2em 0">Experiments, data, assertion and reason, and real-life problems. There is a timer on each question.</p><div class="row"><button class="go" id="xm">Open the exam</button><button id="lv">Parent dashboard</button></div></div>
+ app.innerHTML=`<h1>Biology: Life Processes</h1><p class="sub">Class 10 CBSE, harder level.</p><div class="card"><b>Thinking exam</b><p class="sub" style="margin:.2em 0">Experiments, data, assertion and reason, and real-life problems. There is a timer on each question.</p><div class="row"><button class="go" id="xm">Open the exam</button><button id="pa">Past reports</button></div></div>
  <h2>What it covers</h2><div class="card"><ul style="margin:0;padding-left:1.2em">${BIO.secs.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;
- g('xm').onclick=examHome;g('lv').onclick=()=>xLive()}
+ g('xm').onclick=examHome;g('pa').onclick=rpHome}
 const homeMain=home;
-home=function(){if(kidAny()&&!KID&&!kidGuest)return kidLogin();const bio=KID&&KID.sub=='bio';document.title=bio?'Biology: Life Processes':'Maths from the Basics';
- if(bio)homeBio();else homeMain();g('tb').hidden=!!bio;if(bio)g('tp').hidden=true;
+home=function(){lvCode='';if(kidAny()&&!KID&&!kidGuest)return kidLogin();const bio=KID&&KID.sub=='bio';document.title=bio?'Biology: Life Processes':'Maths from the Basics';
+ if(bio)homeBio();else{homeMain();if(g('lv')){const b=g('lv').cloneNode();b.id='pa';b.textContent='Past reports';b.onclick=rpHome;g('lv').before(b);if(KID)g('lv').remove()}}g('tb').hidden=!!bio;if(bio)g('tp').hidden=true;
  if(KID){app.insertAdjacentHTML('afterbegin','<div class="xb noprint" style="margin-bottom:12px"><span class="sub" style="margin:0" id="kn"></span><button id="ko">Sign out</button></div>');g('kn').textContent='Signed in'+(KID.name?' as '+KID.name:'');g('ko').onclick=kidOut}};
 (async()=>{const dash=/^#(live|parent)$/.test(location.hash);
- if(KID){if(KID.sub=='bio')document.title='Biology: Life Processes';if(!examResume()){if(dash)xLive();else home()}xSettings();rpPush();return}
+ if(KID){if(KID.sub=='bio')document.title='Biology: Life Processes';if(!examResume()){if(dash)history.replaceState(null,'',location.pathname);home()}xSettings();rpPush();return}
  app.innerHTML='<p class="sub">Loading…</p>';
  try{LG=JSON.parse(localStorage.getItem('lg')||'{}')}catch(e){}
  try{const r=await fetch('/api/progress?settings=1',{signal:AbortSignal.timeout(4000)}),d=await r.json();if(r.ok&&d.login){LG=d.login;localStorage.setItem('lg',JSON.stringify(LG))}}catch(e){}

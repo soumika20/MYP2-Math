@@ -2,6 +2,7 @@
 // Public:  GET ?settings=1&kid=k1  question count, time, and which logins exist
 //          POST ?login=1           username and password -> token
 //          POST ?report=1          a finished exam, kept for a year so the parent can open the full report
+//          GET ?mine=list          a signed-in student's own past reports (?mine=<id> is one report)
 //          POST                    an exam saves its progress (needs a token once that student has a login)
 // Parent (header x-parent-code = PARENT_CODE):  GET  everything for the dashboard (?reports=1 adds the list of past
 //          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins
@@ -108,10 +109,18 @@ module.exports = async (req, res) => {
       if (!id || !same(got, kids[id].hash)) { await miss(k); return res.status(401).json({ error: 'login' }); }
       return res.status(200).json({ kid: { id, name: kids[id].name || '', sub: KIDS[id], token: sign(id, kids[id]) } });
     }
+    if (req.method === 'GET' && qs.get('mine')) {
+      const id = qs.get('mine'), kid = tokenKid(req.headers['x-kid-token'], await loadKids());
+      if (!kid) return res.status(401).json({ error: 'login' });
+      if (id === 'list') return res.status(200).json({ reports: (await redis([['ZREVRANGE', 'reports:' + kid, 0, 49]]))[0].map(reportRow) });
+      if (!/^[a-z0-9]{16,32}$/.test(id)) return res.status(400).json({ error: 'bad report' });
+      const [rep] = await redis([['GET', 'report:' + kid + ':' + id]]);
+      return rep ? res.status(200).json({ report: parse(rep) }) : res.status(404).json({ error: 'not stored' });
+    }
     if (req.method === 'POST' && qs.get('report')) {
       const k = 'rate:report:' + ip, [n] = await redis([['INCR', k], ['EXPIRE', k, 600, 'NX']]);
       if (n > 60) return res.status(429).json({ error: 'too many' });
-      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash ? null : 'k1');
+      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash || req.headers['x-kid-token'] ? null : 'k1');
       if (!kid) return res.status(401).json({ error: 'login' });
       return await saveReport(req.body, kid, res);
     }
@@ -121,7 +130,7 @@ module.exports = async (req, res) => {
       const k = 'rate:post:' + ip;
       const [n] = await redis([['INCR', k], ['EXPIRE', k, 600, 'NX']]);
       if (n > 800) return res.status(429).json({ error: 'too many' });
-      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash ? null : 'k1');
+      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash || req.headers['x-kid-token'] ? null : 'k1');
       if (!kid) return res.status(401).json({ error: 'login' });
       await redis([['SET', 'exam:' + p.id, JSON.stringify({ ...p, kid, t: now }), 'EX', WEEK], ['ZADD', 'exams', now, p.id], ['ZREMRANGEBYRANK', 'exams', 0, -41], ['EXPIRE', 'exams', WEEK]]);
       return res.status(200).json({ ok: 1 });
