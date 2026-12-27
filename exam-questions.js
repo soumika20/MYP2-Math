@@ -22,11 +22,14 @@ const TAGS={
  tryone:['Decides from too few examples','Test 0, 1, a negative number and a fraction before saying always or never.'],
  solve:['Tries to solve when there is no equation','No equals sign means simplify, not solve.'],
  chk:['Loses track when checking a solution','Compare each line only with the line just above it.'],
+ keep:['Keeps the letter after putting the number in','If x = 2, then 2x is 2 × 2 = 4, not 2 × 2x. The number replaces the letter, so the letter goes.'],
+ side:['Writes the number beside instead of multiplying','2x means 2 × x. If x = 3, that is 6, not 23.'],
+ letter:['Puts a value in for the wrong letter','Each letter has its own value. A letter with no value stays as it is.'],
  stop:['Stops before the final step','Read the last sentence again. Selling price = cost price + profit.'],
  base:['Takes the percentage of the wrong amount','Profit and loss percentages are taken on the cost price.'],
  pile:['Adds or cancels percentages of different amounts','Do one percentage at a time. The second one uses the new amount.'],
  slip:['Small sign or number slip','Put a number in for x in both versions and compare.']};
-const SECS=['What can cancel?','What can move across?','Hidden common factors','Signs and brackets','Always, sometimes or never?','Profit and loss'];
+const SECS=['What can cancel?','What can move across?','Hidden common factors','Signs and brackets','Always, sometimes or never?','Profit and loss','Substitution'];
 
 const XT=(()=>{
 const pick=a=>a[RR(0,a.length-1)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RR(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -47,7 +50,7 @@ function mk(o){
  return{q:s(o.q),multi:o.multi?1:0,o:os.map(cl),e:s(o.e),r:o.r?{q:s(o.r.q),o:shuf(o.r.ok.concat(o.r.tr.filter((b,i,l)=>b.t!=o.r.ok[0].t&&l.findIndex(y=>String(y.t)==String(b.t))==i))).map(cl)}:null,_bad:ok.filter(a=>a.f&&!same(a.f)).length}}
 const why=(q,right,...tr)=>({q,ok:[c(right)],tr:tr.map(a=>t(a[0],a[1],a[2]||'“'+a[0]+'”'))});
 /* a worked solution: k = index of the first wrong line, or 0 for no mistake */
-const spot=(lines,k,e,r)=>mk({q:'Here is a student’s solution. Which is the <b>first wrong line</b>?<br>'+lines.map((l,i)=>`<span class="ln"><small>Line ${i+1}</small> ${l}</span>`).join(''),
+const spot=(lines,k,e,r,fix)=>mk({fix,q:'Here is a student’s solution. Which is the <b>first wrong line</b>?<br>'+lines.map((l,i)=>`<span class="ln"><small>Line ${i+1}</small> ${l}</span>`).join(''),
  keep:lines.slice(1).map((l,i)=>i+1==k?c('Line '+(i+2)):t('Line '+(i+2),'chk',k&&i+1>k?'This line follows from the one above it. The mistake happened earlier.':'This line follows correctly from the one above it.')).concat(k?t('There is no mistake','chk','“It looks fine.” One of the lines does not follow.'):c('There is no mistake')),e,r});
 const T=[],add=(id,s,d,fn,x={})=>T.push({id,s,d,fn,...x});
 
@@ -249,4 +252,40 @@ add('p8',5,2,()=>{const p=pick([10,20,25,50]),R=RR(1,4)*100,C=R+RR(2,8)*100,Z=C+
 add('p9',5,1,()=>{const p=pick([10,20,25,50]),C=RR(2,12)*100,pr=C*p/100;return mk({q:`A toy is sold at a ${p}% profit. The profit is ${rs(pr)}. What is the <b>selling price</b>?`,fix:1,ok:[c(rs(C+pr))],
  tr:[t(rs(C),'stop','“I found the cost.” The question asks for the selling price.',null,1),t(rs(pr+p),'base',`“Add ${p} to the profit.”`),t(rs(pr*(100+p)/100),'base',`“Add ${p}% to the profit.”`),t(rs(C-pr),'dir','“Take the profit away.”')],
  e:`${p}% of the cost is ${rs(pr)}, so the cost is ${rs(C)}. Selling price = ${rs(C)} + ${rs(pr)} = ${rs(C+pr)}.`})});
+/* ---------- 7. substitution ---------- */
+const KEEP='The number takes the place of the letter, so the letter must go.';
+add('b1',6,1,()=>{const a=RR(2,6),b=RR(2,6),p=RR(2,6);return mk({fix:1,q:`Put x = ${p} into ${a}x + ${b}y. What do you get?`,ok:[c(`${a*p} + ${b}y`)],
+ tr:[t(`${a*p}x + ${b}y`,'keep',`“${a} × ${p}x.” The number went in, but the x stayed.`,null,1),t(`${a}${p} + ${b}y`,'side',`“Swap the x for ${p}, so ${a}x becomes ${a}${p}.”`),t(`${a*p+b}y`,'like','“Then add them together.”'),t(M(a*p+b*p),'letter',`“Put ${p} in for both letters.”`),t(`${a+p} + ${b}y`,'add',`“${a} and ${p} make ${a+p}.”`)],
+ e:`${a}x means ${a} × x. Put ${p} in place of x: ${a} × ${p} = ${a*p}. The y is not known yet, so it stays: ${a*p} + ${b}y.`,
+ r:why('What happens to the x?',`${p} takes its place, so the x is gone`,[`It stays next to the ${p}`,'keep'],['It joins the y','like'],['It becomes 1','slip'])})},{must:1});
+add('b2',6,1,()=>{const a=RR(2,6),b=RR(2,6),p=RR(2,6);let q;do{q=RR(2,7)}while(q==p);return mk({fix:1,q:`Find ${a}x + ${b}y when x = ${p} and y = ${q}`,ok:[c(M(a*p+b*q))],
+ tr:[t(`${a*p}x + ${b*q}y`,'keep','“Multiply by the numbers and keep the letters.”',null,1),t(M(a*10+p+b*10+q),'side',`“${a}${p} + ${b}${q}.”`),t(M(a+p+b+q),'add','“Add all the numbers.”'),t(M(a*q+b*p),'letter','“The values got swapped.”'),t(`${a*p+b*q}xy`,'keep','“Put the letters back at the end.”')],
+ e:`${a} × ${p} + ${b} × ${q} = ${a*p} + ${b*q} = ${a*p+b*q}. No letters are left.`})});
+add('b3',6,2,()=>{const a=RR(2,5),p=RR(2,5);return mk({fix:1,q:`Find ${a}x${Sq} when x = −${p}`,ok:[c(M(a*p*p))],
+ tr:[t(M(-a*p*p),'sgn',`“The minus stays outside the square.”`,null,1),t(M(a*a*p*p),'order',`“${a} times −${p} first, then square.”`,null,1),t(M(-2*a*p),'sq','“Squared means times 2.”'),t(`${a*p*p}x${Sq}`,'keep','“Put the number in and keep the x².”')],
+ e:`Use a bracket: ${a} × (−${p})${Sq} = ${a} × ${p*p} = ${a*p*p}. Only x is squared, and a negative squared is positive.`,
+ r:why('What does the square belong to?','Only the x',[`The ${a} and the x`,'order'],[`Only the ${a}`,'sq'],['The whole answer','order'])})});
+add('b4',6,2,()=>{const b=RR(2,6),a=b+RR(1,6),p=RR(2,6);return mk({fix:1,q:`Find ${a} − ${b}x when x = −${p}`,ok:[c(M(a+b*p))],
+ tr:[t(M(a-b*p),'sgn',`“${a} − ${b*p}.” The second minus was lost.`,null,1),t(M(-(a-b)*p),'order',`“${a} − ${b} first.”`),t(`${a} + ${b*p}x`,'keep','“The number is in, and the x stays.”',null,1),t(M(a-b-p),'side',`“−${b} and −${p} next to each other, so take both away.”`)],
+ e:`Use a bracket: ${a} − ${b}(−${p}) = ${a} + ${b*p} = ${a+b*p}.`,
+ r:why('Why put −'+p+' in a bracket?',`It shows that ${b} multiplies the whole of −${p}`,['It makes the number positive','sgn'],['It is only decoration','side'],[`So that ${a} − ${b} is done first`,'order'])})});
+add('b5',6,2,()=>{const a=RR(2,5),p=RR(2,5),q=RR(2,6);return mk({fix:1,q:`Find ${a}xy when x = ${p} and y = ${q}`,ok:[c(M(a*p*q))],
+ tr:[t(`${a*p*q}xy`,'keep','“Multiply, and keep the letters.”',null,1),t(M(a*100+p*10+q),'side',`“Swap the letters for numbers: ${a}${p}${q}.”`,null,1),t(M(a*p+q),'add',`“${a} × ${p}, then add ${q}.”`),t(M(a+p+q),'add','“Add them all.”')],
+ e:`Letters written side by side are multiplied: ${a} × ${p} × ${q} = ${a*p*q}.`})});
+add('b6',6,3,()=>{const a=RR(2,5),b=RR(2,6),k=RR(2,6);return mk({fix:1,q:`If x = y + ${k}, write ${a}x + ${b}y using only y`,ok:[c(`${a+b}y + ${a*k}`)],
+ tr:[t(`${a+b}y + ${k}`,'one',`“${a} times y, and the ${k} stays.”`,null,1),t(`${a}x(y + ${k}) + ${b}y`,'keep',`“Put y + ${k} next to the x.”`,null,1),t(`${a}y + ${a*k+b}y`,'like',`“Join ${a*k} and ${b}y.”`),t(`${a+b+a*k}y`,'like','“Add everything together.”')],
+ e:`Swap the x for the whole bracket: ${a}(y + ${k}) + ${b}y = ${a}y + ${a*k} + ${b}y = ${a+b}y + ${a*k}.`,
+ r:why(`What should replace the x?`,`(y + ${k}), in a bracket`,['Only the y','one'],[`Only the ${k}`,'one'],[`x(y + ${k})`,'keep'])})});
+add('b7',6,2,()=>{const a=RR(2,6),b=RR(2,6),p=RR(2,6),y=RR(1,6),r=a*p+b*y;return mk({fix:1,q:`${a}x + ${b}y = ${r} and x = ${p}<br>Which next line is correct?`,ok:[c(`${a*p} + ${b}y = ${r}`)],
+ tr:[t(`${a*p}x + ${b}y = ${r}`,'keep',`“${a} × ${p}x.” The x should be gone.`,null,1),t(`${a}${p} + ${b}y = ${r}`,'side',`“${a}x becomes ${a}${p}.”`),t(`${a+p} + ${b}y = ${r}`,'add',`“${a} and ${p} make ${a+p}.”`),t(`${a*p} + ${b*p} = ${r}`,'letter',`“Put ${p} in for both letters.”`)],
+ e:`${a} × ${p} = ${a*p}, so ${a*p} + ${b}y = ${r}. Then ${b}y = ${b*y} and y = ${y}.`})});
+add('b8',6,2,()=>{const a=RR(2,5),b=RR(2,5),p=RR(2,6);let q;do{q=RR(2,6)}while(b==2&&q==2);const w=RR(0,2),L=[`${a}x + ${b}y, with x = ${p} and y = ${q}`];
+ if(w==1)L.push(`= ${a} × ${p}x + ${b} × ${q}y`,`= ${a*p}x + ${b*q}y`);else L.push(`= ${a} × ${p} + ${b} × ${q}`,w==2?`= ${a*p} + ${b+q}`:`= ${a*p} + ${b*q}`,`= ${a*p+(w==2?b+q:b*q)}`);
+ return spot(L,w,w==1?`Line 2 is wrong. ${KEEP} It should be ${a} × ${p} + ${b} × ${q} = ${a*p+b*q}.`:w==2?`Line 3 is wrong. ${b} × ${q} is ${b*q}, not ${b+q}.`:`Every line follows. ${a*p} + ${b*q} = ${a*p+b*q}.`,null,1)});
+add('b9',6,3,()=>{const a=RR(2,5),m=RR(2,5);let j;do{j=RR(2,6)}while(j==m);const k=a*m,x=a*j;return mk({fix:1,q:`Find ${fr(`x + ${k}`,a)} when x = ${x}`,ok:[c(M(j+m))],
+ tr:[t(M(x+m),'part',`“Divide only the ${k}.”`,null,1),t(M(j+k),'part',`“Divide only the ${x}.”`),t(M(x+k),'stop','“Add the top.” The division was left out.'),t(`${fr(`${x}x + ${k}`,a)}`,'keep','“Put the number next to the x.”',null,1)],
+ e:`Work out the whole top first: ${x} + ${k} = ${x+k}. Then ${x+k} ÷ ${a} = ${j+m}.`})});
+add('b10',6,1,()=>{const a=RR(3,5),p=RR(2,9);return mk({fix:1,q:`x = ${p}. Which of these are equal to ${a}x?`,multi:1,nk:RR(2,3),nt:3,ok:[c(`${a} × ${p}`),c(`${a}(${p})`),c(Array(a).fill(p).join(' + ')),c(M(a*p))],
+ tr:[t(`${a} × ${p}x`,'keep',`“${a}x, with ${p} put in.” The x should be gone.`,null,1),t(`${a}${p}`,'side',`“Write ${p} where the x was.”`),t(`${a} + ${p}`,'add','“Side by side means add.”'),t(`${a*p}x`,'keep','“Multiply and keep the x.”')],
+ e:`${a}x means ${a} lots of x, so it is ${a} × ${p} = ${a*p}. ${KEEP}`})});
 return T})();

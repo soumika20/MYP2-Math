@@ -1,30 +1,34 @@
 /* Thinking exam: timer, screens, marking, report and retest. Questions come from exam-questions.js.
    save.exam = exam in progress, save.examR = last report, save.examH = past scores. */
-const XSEC=180; // each question has its own 3 minutes. Question numbers and totals are not shown while he is writing it.
+const XDEF={n:24,sec:180}; // used until the parent dashboard has saved other settings. Each question has its own time. Question numbers and totals are not shown while he is writing it.
 const xBy=id=>XT.find(t=>t.id===id),xShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RR(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const xClock=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
-/* 4 patterns from each section, preferring ones not seen last time; easier ones first */
-function xPick(){const last=save.examL||[];let out=[];
- SECS.forEach((_,s)=>{const pool=xShuf(XT.filter(t=>t.s===s)).sort((a,b)=>(b.must||0)-(a.must||0)||last.includes(a.id)-last.includes(b.id));out=out.concat(pool.slice(0,4))});
+/* questions and time per question, set on the parent dashboard; falls back to the last known settings */
+async function xSettings(){try{const r=await fetch('/api/progress?settings=1',{signal:AbortSignal.timeout(4000)}),d=await r.json();if(r.ok&&d.settings){save.examSet=d.settings;store()}}catch(e){}return save.examSet||XDEF}
+const xMin=s=>{const m=s/60;return (Number.isInteger(m)?m:m.toFixed(1))+(m==1?' minute':' minutes')};
+
+/* spread evenly over the sections (substitution gets the first extra one), preferring ones not seen last time; easier ones first */
+function xPick(n=XDEF.n){const last=save.examL||[],S=SECS.length,base=Math.floor(n/S),ext=[S-1].concat(xShuf(SECS.slice(0,-1).map((_,i)=>i))).slice(0,n%S);let out=[];
+ SECS.forEach((_,s)=>{const pool=xShuf(XT.filter(t=>t.s===s)).sort((a,b)=>(b.must||0)-(a.must||0)||last.includes(a.id)-last.includes(b.id));out=out.concat(pool.slice(0,base+(ext.includes(s)?1:0)))});
  save.examL=out.map(t=>t.id);return xShuf(out).sort((a,b)=>a.d-b.d)}
-function xStart(ts,retest){
+function xStart(ts,retest,sec=XDEF.sec){
  const qs=ts.map(t=>({id:t.id,s:t.s,ch:t.ch||0,...t.fn()}));
  let w=xShuf(qs.filter(q=>q.r));const keep=new Set(w.filter(q=>xBy(q.id).must));w.forEach(q=>{if(keep.size<Math.ceil(qs.length/2))keep.add(q)});
  qs.forEach(q=>{if(!keep.has(q))q.r=null;delete q._bad});
- save.exam={qend:Date.now()+XSEC*1000,retest:retest?1:0,qs,a:qs.map(()=>({s:[],r:-1,lock:0})),i:0};store();xShow()}
-function examResume(){const x=save.exam;if(!x||!x.qs)return false;if(!x.qend)x.qend=Date.now()+XSEC*1000;if(Date.now()>=x.qend)xNext(1);else xShow();return true}
+ save.exam={sec,qend:Date.now()+sec*1000,retest:retest?1:0,qs,a:qs.map(()=>({s:[],r:-1,lock:0})),i:0};store();xShow()}
+function examResume(){const x=save.exam;if(!x||!x.qs)return false;x.sec=x.sec||XDEF.sec;if(!x.qend)x.qend=Date.now()+x.sec*1000;if(Date.now()>=x.qend)xNext(1);else xShow();return true}
 const xLeave=()=>{xTools(true);home()},xTools=on=>{g('tb').hidden=!on;if(!on)g('tp').hidden=true};
 
 function examHome(){clearInterval(TM);CUR={};SESS=null;xTools(false);const H=save.examH||[];
  app.innerHTML=`<button class="back" id="bk">Back to all lessons</button><h1>Thinking exam</h1><p class="sub">It checks how you think, not how fast you calculate.</p>
- <div class="card"><b>Before you start</b><ul><li>You get <b>3 minutes for each question</b>. When they run out, the next question appears.</li><li>The clock keeps running if you close or refresh the page.</li><li>Round boxes mean one answer. Square boxes mean select <b>every</b> correct answer.</li><li>Sometimes “nothing cancels” or “no mistake” is the right answer.</li><li>Some questions then ask why. Your first answer locks when the “why” appears.</li><li>You can skip, but you can’t go back.</li><li>Keep rough paper next to you and write your steps.</li></ul><div class="row"><button class="go" id="go">Start the exam</button>${save.examR?'<button id="lr">See the last report</button>':''}</div></div>
+ <div class="card"><b>Before you start</b><ul><li>You get <b><span id="xt">${xMin((save.examSet||XDEF).sec)}</span> for each question</b>. When the time runs out, the next question appears.</li><li>The clock keeps running if you close or refresh the page.</li><li>Round boxes mean one answer. Square boxes mean select <b>every</b> correct answer.</li><li>Sometimes “nothing cancels” or “no mistake” is the right answer.</li><li>Some questions then ask why. Your first answer locks when the “why” appears.</li><li>You can skip, but you can’t go back.</li><li>Your progress is shared live with the person who set this exam.</li><li>Keep rough paper next to you and write your steps.</li></ul><div class="row"><button class="go" id="go">Start the exam</button>${save.examR?'<button id="lr">See the last report</button>':''}</div></div>
  ${H.length?`<h2>Past attempts</h2><div class="card">${H.slice().reverse().map(h=>`<div class="xb"><span>${new Date(h.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${h.retest?' · retest':''}</span><b>${Math.round(h.sc/h.n*100)}%</b></div>`).join('')}</div>`:''}`;
- g('bk').onclick=xLeave;g('go').onclick=()=>xStart(xPick());if(g('lr'))g('lr').onclick=xReport}
+ g('bk').onclick=xLeave;const st=xSettings().then(s=>{if(g('xt'))g('xt').textContent=xMin(s.sec);return s});g('go').onclick=async()=>{g('go').disabled=true;const s=await st;if(g('go'))xStart(xPick(s.n),0,s.sec)};if(g('lr'))g('lr').onclick=xReport}
 
 const xOpts=(os,on,multi,dis,k)=>os.map((o,j)=>`<button class="opt" data-${k}="${j}" aria-pressed="${on(j)}" ${dis?'disabled':''}><span class="mk ${multi?'':'o'}" aria-hidden="true">${on(j)?'✓':''}</span><span>${o.t}</span></button>`).join('');
-/* one question at a time, forward only: Next, or the 3 minutes running out, moves on */
-function xNext(out){const x=save.exam;if(out)x.a[x.i].out=1;if(x.i>=x.qs.length-1)return xFinish();x.i++;x.qend=Date.now()+XSEC*1000;store();xShow();scrollTo(0,0)}
+/* one question at a time, forward only: Next, or the time running out, moves on */
+function xNext(out){const x=save.exam;if(out)x.a[x.i].out=1;if(x.i>=x.qs.length-1)return xFinish();x.i++;x.qend=Date.now()+x.sec*1000;store();xShow();scrollTo(0,0)}
 function xShow(ask){clearInterval(TM);xTools(false);CUR={};SESS=null;const x=save.exam,q=x.qs[x.i],a=x.a[x.i],lockNext=q.r&&!a.lock&&a.s.length;
  app.innerHTML=`<div class="xb"><b>Thinking exam</b><span class="pill" id="tmr" role="timer"></span></div>
  <div class="card"><p class="sub" style="margin:0">${SECS[q.s]}${q.ch?' · Challenge':''}</p><div class="exq">${q.q}</div><p class="sub" style="margin:.4em 0">${q.multi?'Select every correct answer.':'Choose one.'}</p>${xOpts(q.o,j=>a.s.includes(j),q.multi,a.lock,'o')}
@@ -39,11 +43,11 @@ function xShow(ask){clearInterval(TM);xTools(false);CUR={};SESS=null;const x=sav
  g('nx').onclick=()=>{if(lockNext){a.lock=1;store();xShow();g('why').scrollIntoView({block:'nearest'})}else xNext()};
  g('hi').onclick=()=>{xShow(1);g('cf').scrollIntoView({block:'nearest'});g('no').focus({preventScroll:true})};
  if(ask){g('yes').onclick=xFinish;g('no').onclick=()=>xShow()}
- TM=setInterval(tk,500);tk()}
+ if(!ask)lvSend(x);TM=setInterval(tk,500);tk()}
 
 /* ok | part (some correct answers, no traps) | wrong | blank */
 function xMark(q,a){const right=q.o.map((o,j)=>o.ok?j:-1).filter(j=>j>=0);if(!a.s.length)return'blank';if(a.s.some(j=>!q.o[j].ok))return'wrong';return a.s.length==right.length?'ok':'part'}
-function xFinish(){clearInterval(TM);const x=save.exam;if(!x)return;let sc=0;const tags={},m=[],byS=SECS.map(()=>[0,0]),hit=(t,k)=>{if(t)(tags[t]=tags[t]||new Set()).add(k)};
+function xFinish(){clearInterval(TM);const x=save.exam;if(!x)return;lvSend(x,1);let sc=0;const tags={},m=[],byS=SECS.map(()=>[0,0]),hit=(t,k)=>{if(t)(tags[t]=tags[t]||new Set()).add(k)};
  x.qs.forEach((q,k)=>{const a=x.a[k],v=xMark(q,a),p=v=='ok'?1:v=='part'?.5:0;sc+=p;byS[q.s][0]+=p;byS[q.s][1]++;
   a.s.forEach(j=>hit(q.o[j].tag,k));const w=q.r?(a.r<0?'none':q.r.o[a.r].ok?'ok':'wrong'):'';if(w=='wrong')hit(q.r.o[a.r].tag,k);m.push({v,w})});
  const n=x.qs.length;save.examR={t:Date.now(),sc,n,retest:x.retest,qs:x.qs,a:x.a,m,byS,tags:Object.entries(tags).map(([t,s])=>[t,[...s]]).sort((a,b)=>b[1].length-a[1].length)};
@@ -62,4 +66,4 @@ function xReport(){clearInterval(TM);xTools(false);const r=save.examR;
  <div class="row noprint">${redo.length?`<button class="go" id="rt">Retest the missed ones with new numbers</button>`:''}<button id="ne">New full exam</button><button id="pp">Print the report</button></div>
  <h2>Answers and corrections</h2>${r.qs.map((q,k)=>{const a=r.a[k],m=r.m[k],line=(o,on)=>`<div style="margin:6px 0">${o.ok?'<b style="color:var(--ok)">✓</b>':on?'<b style="color:var(--bad)">✗</b>':'<span style="opacity:.4">○</span>'} ${o.t}${on?' <span class="pill">chosen</span>':''}${on&&!o.ok&&o.w?`<br><span class="sub">The thinking: ${o.w}</span>`:''}</div>`;
   return `<div class="card" id="q${k}"><div class="xb"><b>${SECS[q.s]}</b><span>${V[m.v]}${a.out?' · time ran out':''}</span></div><div class="exq">${q.q}</div>${q.o.map((o,j)=>line(o,a.s.includes(j))).join('')}<div class="fb ok">${q.e}</div>${q.r?`<p style="margin-bottom:0"><b>${q.r.q}</b>${m.w=='none'?' <span class="sub">Not answered.</span>':''}</p>${q.r.o.map((o,j)=>line(o,a.r===j)).join('')}`:''}</div>`}).join('')}`;
- g('bk').onclick=xLeave;g('ne').onclick=examHome;g('pp').onclick=()=>print();if(g('rt'))g('rt').onclick=()=>xStart(redo.map(xBy).sort((a,b)=>a.d-b.d),1)}
+ g('bk').onclick=xLeave;g('ne').onclick=examHome;g('pp').onclick=()=>print();if(g('rt'))g('rt').onclick=async()=>{g('rt').disabled=true;const s=await xSettings();if(g('rt'))xStart(redo.map(xBy).sort((a,b)=>a.d-b.d),1,s.sec)}}

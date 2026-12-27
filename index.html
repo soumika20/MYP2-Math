@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-off
 .soon{opacity:.6;border-style:dashed}
 .step{font-size:1.05rem}
 .big{font-size:1.5rem;font-weight:500;margin:.3em 0}
-input[type=text]{font:inherit;font-size:1.2rem;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:10em}
+input[type=number],input[type=password]{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:6em}input[type=password]{width:12em}input[type=text]{font:inherit;font-size:1.2rem;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:10em}
 .fb{margin-top:10px;padding:10px 14px;border-radius:8px;border-left:6px solid}
 .fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--bad)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -142,8 +142,10 @@ L.terms={t:'Terms and coefficients',learn:[
  const k=RR(2,3);return{q:`How many terms are in ${fp(k==2?[cf(),cf()]:[cf(),cf(),cf()])}?`,a:k,h:'Terms are separated by + and − signs.',e:`${k} terms.`}}};
 L.sub={t:'Words to symbols and substitution',w:1,learn:[
  '<b>Substitution</b> means replacing a letter by its number. Put the number in brackets: if x = 3, then 2x + 5 becomes 2(3) + 5 = 11.{{sc}}',
+ '<b>The number goes in and the letter goes out.</b> In 2x + 3y with x = 2, the 2x becomes 2 × 2 = 4, so you get 4 + 3y. It is not 2 × 2x, because the 2 has replaced the x. The y has no value yet, so it stays.',
  'Words to symbols: “more than” → +, “less than” → −, “times” or “product” → ×, “twice” → 2×. So “5 more than 3 times a number x” is 3x + 5.'],
- gen(){const a=R(2,9),b=R(1,9),m=RR(0,1);if(RR(0,1)){const xv=R(-4,6),v=m?a*xv-b:a*xv+b,o=m?'−':'+';return{q:`If x = ${M(xv)}, find ${a}x ${o} ${b}`,a:v,h:'Replace x with its number, in brackets.',e:`${a}x ${o} ${b}<br>= ${a}(${M(xv)}) ${o} ${b}<br>= ${M(a*xv)} ${o} ${b}<br>= ${M(v)}`}}
+ gen(){if(!RR(0,2)){const a=RR(2,6),b=RR(2,6),p=RR(2,6);return{q:`Put x = ${p} into ${a}x + ${b}y. What do you get?`,a:`${a*p}+${b}y`,ex:1,v:'y',simp:1,h:'The number replaces the x, so the x goes. The y stays.',e:`${a}x + ${b}y<br>= ${a} × ${p} + ${b}y<br>= ${a*p} + ${b}y`}}
+ const a=R(2,9),b=R(1,9),m=RR(0,1);if(RR(0,1)){const xv=R(-4,6),v=m?a*xv-b:a*xv+b,o=m?'−':'+';return{q:`If x = ${M(xv)}, find ${a}x ${o} ${b}`,a:v,h:'Replace x with its number, in brackets.',e:`${a}x ${o} ${b}<br>= ${a}(${M(xv)}) ${o} ${b}<br>= ${M(a*xv)} ${o} ${b}<br>= ${M(v)}`}}
  return{q:`Write as an expression: ${b} ${m?'less':'more'} than ${a} times a number x`,a:`${a}x${m?'-':'+'}${b}`,ex:1,h:'“times” multiplies; “more than” adds; “less than” subtracts.',e:`${a} times x = ${a}x<br>${b} ${m?'less':'more'} than that: ${a}x ${m?'−':'+'} ${b}`}}};
 L.like={t:'Collecting like terms',w:1,learn:[
  'To simplify, only add or subtract <b>like terms</b>. x terms go with x terms and plain numbers go with plain numbers.',
@@ -585,12 +587,12 @@ function exInit(){const b=g('eb');if(!b)return;const e=g('ee'),d=()=>{const x=+b
 /* ---------- views ---------- */
 function home(){if(save.sj=='en')return homeEn();clearInterval(TM);CUR={};SESS=null;const wk=weak();
  let h=`${SJ()}<h1>Maths from the Basics</h1><p class="sub">Learn a lesson, then practise it. Questions get easier or harder to match how you are doing.</p>
- ${save.tot?`<p><span class="pill">★ ${save.tot} correct${save.st>1?' · '+save.st+'-day streak':''}</span></p>`:''}${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button><button data-mix="sprint">60-second sprint</button><button id="ws">Printable worksheet</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div><div class="card"><b>Thinking exam</b><p class="sub" style="margin:.2em 0">Multiple choice, 3 minutes for each question, on how you think about algebra and profit.</p><div class="row"><button class="go" id="xm">Open the exam</button></div></div>`;
+ ${save.tot?`<p><span class="pill">★ ${save.tot} correct${save.st>1?' · '+save.st+'-day streak':''}</span></p>`:''}${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button><button data-mix="sprint">60-second sprint</button><button id="ws">Printable worksheet</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div><div class="card"><b>Thinking exam</b><p class="sub" style="margin:.2em 0">Multiple choice, with a timer on each question, on how you think about algebra and profit.</p><div class="row"><button class="go" id="xm">Open the exam</button><button id="lv">Parent dashboard</button></div></div>`;
  STAGES.forEach((s,i)=>{h+=`<h2>${s.n}</h2>`;if(s.soon){h+=`<div class="card soon">${s.soon}<br><span class="pill">coming next</span></div>`;return}
   h+='<div class="lessons">';s.ls.forEach(id=>{const c=Math.min(save[id]||0,NEED);h+=`<div class="les"><span>${L[id].t}${c>=NEED?' ✓':''}</span><span class="row"><span class="bar"><i style="width:${c/NEED*100}%"></i></span><button data-l="${id}">Learn</button><button data-p="${id}">Practise</button></span></div>`});
   h+=`</div><div class="row"><button data-mix="s${i}">Practise this chapter</button></div>`});
  app.innerHTML=h;
- g('xm').onclick=examHome;g('pl').onclick=placement;g('ws').onclick=worksheet;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
+ g('xm').onclick=examHome;g('lv').onclick=()=>xLive();g('pl').onclick=placement;g('ws').onclick=worksheet;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>practice(b.dataset.p));
  app.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{const k=b.dataset.mix,st=(k[0]=='e'?ESTAGES:STAGES)[+k.slice(1)]||{},e={all:['All chapters',ALL],weak:['My weak spots',wk],rev:['SA1 revision',REV],sprint:['60-second sprint',SP]}[k]||[st.n,st.ls];SESS={n:0,c:0,lab:e[0],t:k=='sprint'?Date.now()+60000:0};practice(e[1])})}
 function learn(id,i){const l=L[id],st=l.learn[i];CUR={id,step:i,stepText:strip(st)};
@@ -626,4 +628,5 @@ g('ts').onclick=async()=>{const m=g('tq').value.trim();if(!m)return;g('tr').text
 </script>
 <script src="exam-questions.js"></script>
 <script src="exam.js"></script>
-<script>if(!examResume())home()</script></body></html>
+<script src="live.js"></script>
+<script>if(!examResume()){if(/^#(live|parent)$/.test(location.hash))xLive();else home()}</script></body></html>
