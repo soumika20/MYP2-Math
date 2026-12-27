@@ -32,6 +32,9 @@ input[type=text]{font:inherit;font-size:1.2rem;padding:8px 12px;border:2px solid
 svg{max-width:100%;height:auto}
 sup{font-size:.7em}
 .back{border:0;background:none;text-decoration:underline;padding:0;color:var(--mute)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .15em}.fr>span{padding:0 .3em}.fr>span+span{border-top:2px solid currentColor}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;border-color:var(--line)}.opt .mk{flex:none;width:22px;height:22px;border:2px solid var(--mute);display:grid;place-items:center;font-size:14px;line-height:1}.opt .mk.o{border-radius:50%}.opt[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.opt[aria-pressed=true] .mk{background:var(--ac);border-color:var(--ac);color:var(--card)}.opt:disabled{cursor:default;color:inherit;opacity:.75}
+.ln{display:block;font-size:1.2rem;padding:4px 0}.ln small{color:var(--mute);font-size:.8rem;margin-right:10px}main a{color:var(--ac)}.exq{font-size:1.3rem;font-weight:500}.xb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media print{.noprint,#tb,#tp,.back{display:none!important}body{background:none}main{max-width:none}}@media(prefers-reduced-motion:no-preference){.fb{animation:f .25s}@keyframes f{from{opacity:0}}}
 </style></head><body><main id="app"></main>
 <script>
@@ -209,6 +212,41 @@ L.subj={t:'Changing the subject of a formula',w:1,learn:[
  gen(){const a=R(2,9),b=cf(),sw=b<0?'+':'-',ab=Math.abs(b),so=b<0?'+':'−';
  if(RR(0,1))return{q:`y = ${a}x ${sn(b)}. Make x the subject.`,a:`(y${sw}${ab})/${a}`,ex:1,v:'y',h:'Undo the + or − first, then undo the multiplication.',e:`y = ${a}x ${sn(b)}<br>${b<0?'Add '+ab+' to':'Subtract '+ab+' from'} both sides: y ${so} ${ab} = ${a}x<br>Divide both sides by ${a}: x = (y ${so} ${ab}) ÷ ${a}`};
  return{q:`y = x ÷ ${a} ${sn(b)}. Make x the subject.`,a:`${a}(y${sw}${ab})`,ex:1,v:'y',h:'Undo the + or − first, then undo the division.',e:`y = x ÷ ${a} ${sn(b)}<br>${b<0?'Add '+ab+' to':'Subtract '+ab+' from'} both sides: y ${so} ${ab} = x ÷ ${a}<br>Multiply both sides by ${a}: x = ${a}(y ${so} ${ab})`}}};
+/* ---------- lessons that go with the thinking exam ---------- */
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+L.cfac={t:'Taking out a common factor',w:1,learn:[
+ 'Factorising is expanding backwards. In 2x + 4 both terms divide by 2, so <b>divide both</b>: 2x + 4 = 2(x + 2).',
+ 'The usual slip is 2(x + 4). Multiply it back: 2(x + 4) = 2x + 8, which is not where we started.',
+ 'Letters can be common too. In 6x² + 9x both terms contain 3 and x, so 6x² + 9x = 3x(2x + 3).',
+ 'Look inside each bracket: (2x + 4)(3x + 6) = 2(x + 2) × 3(x + 2) = 6(x + 2)². The 2 and 3 <b>multiply</b>. Expanded, that is 6x² + 24x + 24. Both forms are correct.',
+ 'Sometimes there is nothing to take out. 2x + 3 has no common factor.'],
+ gen(){const a=R(2,6),k=R(2,6),b=a+RR(1,3),t=RR(0,2);if(t==0)return{q:`${a}x + ${a*k} = ${a}(x + ?)`,a:k,h:`Divide both terms by ${a}.`,e:`${a*k} ÷ ${a} = ${k}<br>${a}x + ${a*k} = ${a}(x + ${k})`};
+ if(t==1)return{q:`(${a}x + ${a*k})(${b}x + ${b*k}) = ?(x + ${k})²`,a:a*b,h:'Take the number out of each bracket, then multiply the two numbers.',e:`${a}(x + ${k}) × ${b}(x + ${k})<br>= ${a*b}(x + ${k})²`};
+ const m=a%2?2:3;return{q:`${a*m}x² + ${a*(m*k+1)}x = ${a}x(${m}x + ?)`,a:m*k+1,h:`Divide the second term by ${a}x.`,e:`${a*(m*k+1)}x ÷ ${a}x = ${m*k+1}`}}};
+L.canc={t:'What can and can’t cancel',w:1,learn:[
+ 'You can cancel only what <b>multiplies</b> the whole top and the whole bottom. In '+FR('2x','x(3x + 5)')+' the x outside the bracket cancels, leaving '+FR('2','3x + 5')+'. The 3x stays, because it is part of a sum.',
+ 'In '+FR('x + 6','6')+' nothing cancels: the 6 on top is added. Test x = 1: 7 ÷ 6 is not 2.',
+ 'Factorise first, then look: '+FR('3x + 6','3')+' = '+FR('3(x + 2)','3')+' = x + 2.',
+ 'Whole brackets can cancel: '+FR('x² − 9','x − 3')+' = '+FR('(x + 3)(x − 3)','x − 3')+' = x + 3, as long as x is not 3.'],
+ gen(){const a=R(2,6),k=R(2,7),t=RR(0,3);if(t==0)return{q:`Simplify ${FR(`${a}x + ${a*k}`,a)}`,a:`x+${k}`,ex:1,simp:1,h:`Take ${a} out of both terms on the top.`,e:`${FR(`${a}(x + ${k})`,a)} = x + ${k}`};
+ if(t==1)return{q:`Simplify ${FR(`x² + ${k}x`,'x')}`,a:`x+${k}`,ex:1,simp:1,h:'Take x out of both terms on the top.',e:`${FR(`x(x + ${k})`,'x')} = x + ${k}`};
+ if(t==2)return{q:`Simplify ${FR(`x² − ${k*k}`,`x − ${k}`)}`,a:`x+${k}`,ex:1,simp:1,h:'The top is a difference of squares.',e:`${FR(`(x + ${k})(x − ${k})`,`x − ${k}`)} = x + ${k}`};
+ const y=RR(0,1);return{q:`Can the ${k} be cancelled in ${FR(y?`${k}x + ${k}`:`x + ${k}`,k)}? (yes or no)`,a:y?'yes':'no',h:`Is ${k} a factor of the whole top?`,e:y?`${FR(`${k}(x + 1)`,k)} = x + 1`:`The ${k} is only added to x, so nothing cancels.`}}};
+L.den={t:'Equations with x in the denominator',w:1,learn:[
+ 'In '+FR('12','x + 1')+' = 3, the 12 is divided by the <b>whole</b> of x + 1. The 1 can’t move on its own.',
+ 'Undo the division by multiplying both sides by the whole denominator: 12 = 3(x + 1).',
+ 'Now expand and solve: 12 = 3x + 3, so 9 = 3x and x = 3. Check: 12 ÷ (3 + 1) = 3 ✓',
+ 'The same idea works for a top: in '+FR('x + 4','2')+' = 5, the whole top is divided by 2. Multiply first: x + 4 = 10, so x = 6.'],
+ gen(){const c=R(2,6),k=R(1,8),x=R(1,9);if(RR(0,2)){const p=RR(1,3),D=`${p>1?p:''}x + ${k}`,n=c*(p*x+k);return{q:`${FR(n,D)} = ${c}. Find x.`,a:x,h:'Multiply both sides by the whole denominator.',e:`${n} = ${c}(${D})<br>${n} = ${c*p}x + ${c*k}<br>${c*p*x} = ${c*p}x<br>x = ${x}`}}
+ return{q:`${FR(`x + ${k}`,c)} = ${x+k}. Find x.`,a:c*(x+k)-k,h:`Multiply both sides by ${c} first.`,e:`x + ${k} = ${c*(x+k)}<br>x = ${c*(x+k)-k}`}}};
+L.pnl={t:'Profit, loss and selling price',w:1,learn:[
+ '<b>Cost price</b> is what the seller paid. <b>Selling price</b> is what the buyer pays. Selling price = cost price + profit, or cost price − loss.',
+ 'Cost ₹400 with 20% profit: profit = 20% of 400 = ₹80. <b>Don’t stop there.</b> Selling price = 400 + 80 = ₹480.',
+ 'Profit and loss percentages are taken on the <b>cost price</b>. Cost ₹400 and selling price ₹500 is 100 ÷ 400 = 25% profit.',
+ 'Going backwards: ₹480 at 20% profit is 120% of the cost, so the cost is 480 ÷ 1.2 = ₹400.'],
+ gen(){const p=[10,20,25,50][RR(0,3)],C=100*R(2,12),d=C*p/100,t=RR(0,3);if(t<2)return{q:`Cost price ₹${C}, ${t?'loss':'profit'} ${p}%. Find the selling price (in ₹).`,a:t?C-d:C+d,h:`Find ${p}% of the cost, then ${t?'subtract it from':'add it to'} the cost.`,e:`${t?'Loss':'Profit'} = ${p}% of ${C} = ${d}<br>Selling price = ${C} ${t?'−':'+'} ${d} = ${t?C-d:C+d}`};
+ if(t==2)return{q:`Cost price ₹${C}, selling price ₹${C+d}. Find the profit percentage.`,a:p,h:'Divide the profit by the cost price.',e:`Profit = ${d}<br>${d} ÷ ${C} × 100 = ${p}%`};
+ return{q:`Sold for ₹${C+d} at ${p}% profit. Find the cost price (in ₹).`,a:C,h:`The selling price is ${100+p}% of the cost.`,e:`${C+d} ÷ ${(100+p)/100} = ${C}`}}};
 /* ---------- widget: coordinate plotter ---------- */
 const plot=()=>`<div class="card"><b>Try it:</b> x <input type="range" id="px" min="-6" max="6" value="3"> <span id="pxv"></span> y <input type="range" id="py" min="-6" max="6" value="-2"> <span id="pyv"></span><svg viewBox="-7 -7 14 14" id="psvg" style="width:100%;max-width:340px;display:block"></svg><div id="pt" class="big"></div></div>`;
 function plInit(){const a=g('px');if(!a)return;const b=g('py'),s=g('psvg'),d=()=>{const x=+a.value,y=+b.value;g('pxv').textContent=M(x);g('pyv').textContent=M(y);let h='<g stroke="currentColor" stroke-opacity=".2" stroke-width=".05">';for(let i=-6;i<=6;i++)h+=`<line x1="${i}" x2="${i}" y1="-6" y2="6"/><line y1="${i}" y2="${i}" x1="-6" x2="6"/>`;
@@ -528,14 +566,14 @@ const STAGES=[
  {n:'1. Number sense',ls:['int','abs','bod']},
  {n:'2. Powers and roots',ls:['sq','exp','sci','sf','idx']},
  {n:'3. Algebra language',ls:['terms','sub','like','perim','flow','match']},
- {n:'4. Polynomials',ls:['deg','tiles','add','mul','bin','sp']},
- {n:'5. Equations',ls:['eq1','eq2','form','subj','spot','order']},
- {n:'6. Ratio and proportion',ls:['rat','prop','pct']},
+ {n:'4. Polynomials',ls:['deg','tiles','add','mul','bin','cfac','sp','canc']},
+ {n:'5. Equations',ls:['eq1','eq2','den','form','subj','spot','order']},
+ {n:'6. Ratio and proportion',ls:['rat','prop','pct','pnl']},
  {n:'7. Coordinate geometry',ls:['cart','grid']},
  {n:'8. Sequences',ls:['ap','gp','pat']}];
 
 /* ---------- progress, levels ---------- */
-const app=document.getElementById('app'),g=x=>document.getElementById(x),LN=['','easy','medium','hard'],strip=t=>t.replace(/<[^>]+>|\{\{\w+\}\}/g,'');
+const app=document.getElementById('app'),g=x=>document.getElementById(x),LN=['','easy','medium','hard'],strip=t=>t.replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,'($1) / ($2)').replace(/<[^>]+>|\{\{\w+\}\}/g,'');
 const ALL=STAGES.flatMap(x=>x.ls||[]);let CUR={},SESS=null;
 const hist=id=>(save.h||{})[id]||[],rec=(id,v)=>{save.h=save.h||{};save.h[id]=hist(id).concat(v).slice(-8);store()};
 const acc=id=>{const h=hist(id);return h.length?h.reduce((a,b)=>a+b,0)/h.length:null};
@@ -547,12 +585,12 @@ function exInit(){const b=g('eb');if(!b)return;const e=g('ee'),d=()=>{const x=+b
 /* ---------- views ---------- */
 function home(){if(save.sj=='en')return homeEn();clearInterval(TM);CUR={};SESS=null;const wk=weak();
  let h=`${SJ()}<h1>Maths from the Basics</h1><p class="sub">Learn a lesson, then practise it. Questions get easier or harder to match how you are doing.</p>
- ${save.tot?`<p><span class="pill">★ ${save.tot} correct${save.st>1?' · '+save.st+'-day streak':''}</span></p>`:''}${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button><button data-mix="sprint">60-second sprint</button><button id="ws">Printable worksheet</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div>`;
+ ${save.tot?`<p><span class="pill">★ ${save.tot} correct${save.st>1?' · '+save.st+'-day streak':''}</span></p>`:''}${PL()}<div class="card"><b>Practise everything</b><div class="row"><button class="go" data-mix="all">All chapters</button><button data-mix="rev">SA1 revision</button><button data-mix="sprint">60-second sprint</button><button id="ws">Printable worksheet</button>${wk.length?`<button data-mix="weak">My weak spots (${wk.length})</button>`:''}</div></div><div class="card"><b>Thinking exam</b><p class="sub" style="margin:.2em 0">Multiple choice, 3 minutes for each question, on how you think about algebra and profit.</p><div class="row"><button class="go" id="xm">Open the exam</button></div></div>`;
  STAGES.forEach((s,i)=>{h+=`<h2>${s.n}</h2>`;if(s.soon){h+=`<div class="card soon">${s.soon}<br><span class="pill">coming next</span></div>`;return}
   h+='<div class="lessons">';s.ls.forEach(id=>{const c=Math.min(save[id]||0,NEED);h+=`<div class="les"><span>${L[id].t}${c>=NEED?' ✓':''}</span><span class="row"><span class="bar"><i style="width:${c/NEED*100}%"></i></span><button data-l="${id}">Learn</button><button data-p="${id}">Practise</button></span></div>`});
   h+=`</div><div class="row"><button data-mix="s${i}">Practise this chapter</button></div>`});
  app.innerHTML=h;
- g('pl').onclick=placement;g('ws').onclick=worksheet;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
+ g('xm').onclick=examHome;g('pl').onclick=placement;g('ws').onclick=worksheet;app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>learn(b.dataset.l,0));
  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>practice(b.dataset.p));
  app.querySelectorAll('[data-mix]').forEach(b=>b.onclick=()=>{const k=b.dataset.mix,st=(k[0]=='e'?ESTAGES:STAGES)[+k.slice(1)]||{},e={all:['All chapters',ALL],weak:['My weak spots',wk],rev:['SA1 revision',REV],sprint:['60-second sprint',SP]}[k]||[st.n,st.ls];SESS={n:0,c:0,lab:e[0],t:k=='sprint'?Date.now()+60000:0};practice(e[1])})}
 function learn(id,i){const l=L[id],st=l.learn[i];CUR={id,step:i,stepText:strip(st)};
@@ -585,5 +623,7 @@ g('ts').onclick=async()=>{const m=g('tq').value.trim();if(!m)return;g('tr').text
  try{const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,context:ctx()})}),d=await r.json();if(!r.ok||!d.reply)throw 0;
   g('tr').textContent=d.reply;save.tut=(save.tut||[]).concat({asked:m.slice(0,100),lesson:CUR.id?L[CUR.id].t:''}).slice(-8);store();g('tq').value=''}
  catch(e){g('tr').textContent='The tutor isn’t connected yet. It needs the Vercel function and a Gemini key (see the setup steps).'}};
-home();
-</script></body></html>
+</script>
+<script src="exam-questions.js"></script>
+<script src="exam.js"></script>
+<script>if(!examResume())home()</script></body></html>
