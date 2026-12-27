@@ -1,8 +1,10 @@
 // Vercel serverless function: student logins, exam settings and live exam progress.
 // Public:  GET ?settings=1&kid=k1  question count, time, and which logins exist
 //          POST ?login=1           username and password -> token
+//          POST ?report=1          a finished exam, kept for a year so the parent can open the full report
 //          POST                    an exam saves its progress (needs a token once that student has a login)
-// Parent (header x-parent-code = PARENT_CODE):  GET  everything for the dashboard,  PUT  settings and logins
+// Parent (header x-parent-code = PARENT_CODE):  GET  everything for the dashboard (?reports=1 adds the list of past
+//          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins
 // Needs an Upstash Redis database connected to the project (it adds the URL and token variables itself).
 const crypto = require('crypto');
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -52,6 +54,21 @@ function clean(b) {
     qs: b.qs.map(x => ({ s: int(x && x.s, 6) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '' })) };
 }
 
+async function saveReport(b, kid, res) {
+  const num = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const ok = b && typeof b === 'object' && /^[a-z0-9]{16,32}$/.test(b.id || '') && Array.isArray(b.qs) && b.qs.length > 0 && b.qs.length <= 100
+    && Array.isArray(b.a) && b.a.length === b.qs.length && num(b.sc, -100, 400) && num(b.max, 1, 400) && num(b.t, 1.7e12, Date.now() + 864e5);
+  if (!ok) return res.status(400).json({ error: 'bad report' });
+  const { id, t, evn, sh, mk, retest, qs, a, sc, max } = b, body = JSON.stringify({ id, t, evn, sh, mk, retest, sc, max, qs, a });
+  if (body.length > 400000) return res.status(400).json({ error: 'too big' });
+  // The dashboard cleans the text again before showing it. The first copy of a report is the one that is kept.
+  const list = 'reports:' + kid, key = 'report:' + kid + ':' + id;
+  const kept = parse((await redis([['SET', key, body, 'EX', 365 * 24 * 3600, 'NX'], ['GET', key]]))[1]);
+  await redis([['ZADD', list, kept.t, [id, kept.t, kept.sc, kept.max, kept.retest ? 1 : 0].join('|')], ['ZREMRANGEBYRANK', list, 0, -51]]);
+  return res.status(200).json({ ok: 1 });
+}
+const reportRow = m => { const [id, t, sc, max, retest] = String(m).split('|'); return { id, t: +t, sc: +sc, max: +max, retest: +retest }; };
+
 async function saveKid(b, res) {
   if (!b || !Object.hasOwn(KIDS, String(b.kid))) return res.status(400).json({ error: 'bad student' });
   const s = settings(b);
@@ -91,6 +108,13 @@ module.exports = async (req, res) => {
       if (!id || !same(got, kids[id].hash)) { await miss(k); return res.status(401).json({ error: 'login' }); }
       return res.status(200).json({ kid: { id, name: kids[id].name || '', sub: KIDS[id], token: sign(id, kids[id]) } });
     }
+    if (req.method === 'POST' && qs.get('report')) {
+      const k = 'rate:report:' + ip, [n] = await redis([['INCR', k], ['EXPIRE', k, 600, 'NX']]);
+      if (n > 60) return res.status(429).json({ error: 'too many' });
+      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash ? null : 'k1');
+      if (!kid) return res.status(401).json({ error: 'login' });
+      return await saveReport(req.body, kid, res);
+    }
     if (req.method === 'POST') {
       const p = clean(req.body);
       if (!p) return res.status(400).json({ error: 'bad progress' });
@@ -109,9 +133,20 @@ module.exports = async (req, res) => {
       if (await tooMany(k)) return res.status(429).json({ error: 'too many' });
       if (!same(String(req.headers['x-parent-code'] || ''), encodeURIComponent(want))) { await miss(k); return res.status(401).json({ error: 'code' }); }
       if (req.method === 'PUT') return await saveKid(req.body, res);
+      if (qs.get('report')) {
+        const id = qs.get('report'), kid = qs.get('kid') || '';
+        if (!/^[a-z0-9]{16,32}$/.test(id) || !Object.hasOwn(KIDS, kid)) return res.status(400).json({ error: 'bad report' });
+        const [rep] = await redis([['GET', 'report:' + kid + ':' + id]]);
+        return rep ? res.status(200).json({ report: parse(rep) }) : res.status(404).json({ error: 'not stored' });
+      }
+      let reports;
+      if (qs.get('reports')) {
+        const l = await redis(Object.keys(KIDS).map(id => ['ZREVRANGE', 'reports:' + id, 0, 49]));
+        reports = Object.fromEntries(Object.keys(KIDS).map((id, i) => [id, l[i].map(reportRow)]));
+      }
       const kids = await loadKids(), [ids] = await redis([['ZREVRANGE', 'exams', 0, 19]]);
       const rows = ids.length ? (await redis([['MGET', ...ids.map(i => 'exam:' + i)]]))[0] : [];
-      return res.status(200).json({ now, exams: rows.filter(Boolean).map(parse),
+      return res.status(200).json({ now, reports, exams: rows.filter(Boolean).map(parse),
         kids: Object.keys(KIDS).map(id => ({ id, sub: KIDS[id], name: kids[id].name || '', user: kids[id].user || '', has: !!kids[id].hash, settings: settings(kids[id]) })) });
     }
     return res.status(405).json({ error: 'GET, POST or PUT only' });
