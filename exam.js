@@ -2,7 +2,7 @@
    save.exam = exam in progress, save.reps = finished exams (full reports are built from them), save.examH = past scores. */
 const XDEF={n:24,sec:180}; // used until the parent dashboard has saved other settings. Each question has its own time. Question numbers and totals are not shown during the exam.
 /* the question bank and marking for this student */
-const QBS=sub=>sub=='bio'?BIO:{t:XT,secs:SECS,tags:TAGS},QB=()=>QBS(KID&&KID.sub),isBio=()=>!!KID&&KID.sub=='bio';
+const QBS=sub=>sub=='bio'?BIO:{t:XT,secs:SECS,tags:TAGS,ext:[7,6],gap:4},QB=()=>QBS(KID&&KID.sub),isBio=()=>!!KID&&KID.sub=='bio';
 const xMarks=x=>x.mk?{ok:4,part:2,wrong:-1,blank:0}:{ok:1,part:.5,wrong:0,blank:0};
 const xBy=id=>QB().t.find(t=>t.id===id),xShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RR(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const xClock=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -11,12 +11,15 @@ const xClock=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padSta
 async function xSettings(){try{const r=await fetch('/api/progress?settings=1&kid='+(KID?KID.id:'k1'),{headers:{'x-kid-token':KID&&KID.token||''},signal:AbortSignal.timeout(4000)}),d=await r.json();if(r.ok&&KID&&d.me===false&&!save.exam){kidOut();return new Promise(()=>{})}if(r.ok&&d.settings){save.examSet=d.settings;store()}}catch(e){}return save.examSet||XDEF}
 const xMin=s=>{const m=s/60;return (Number.isInteger(m)?m:m.toFixed(1))+(m==1?' minute':' minutes')};
 
-/* spread evenly over the sections (substitution gets the first extra one), preferring ones not seen last time; easier ones first */
-function xPick(n=XDEF.n){const B=QB(),last=save.examL||[],S=B.secs.length,base=Math.floor(n/S),ext=[S-1].concat(xShuf(B.secs.slice(0,-1).map((_,i)=>i))).slice(0,n%S);let out=[];
- B.secs.forEach((_,s)=>{const k=base+(ext.includes(s)?1:0),pool=xShuf(B.t.filter(t=>t.s===s)).sort((a,b)=>(b.must||0)-(a.must||0)||last.includes(a.id)-last.includes(b.id));
+/* spread evenly over the sections (B.ext get the extra ones first). The questions used longest ago, or never, come first; easier ones are asked first */
+function xPick(n=XDEF.n){const B=QB(),used={},S=B.secs.length,X0=B.ext||[S-1],now=rpAll().length+1,base=Math.floor(n/S),ext=X0.concat(xShuf(B.secs.map((_,i)=>i).filter(i=>!X0.includes(i)))).slice(0,n%S);let out=[];
+ rpAll().map(r=>r.qs.map(q=>q.id)).concat([save.examL||[]]).forEach((l,i)=>l.forEach(id=>used[id]=i+1));
+ B.secs.forEach((_,s)=>{const k=base+(ext.includes(s)?1:0),pool=xShuf(B.t.filter(t=>t.s===s)).sort((a,b)=>(used[a.id]||0)-(used[b.id]||0)||(b.must||0)-(a.must||0));
   /* about a third of each section has several correct answers */
-  const want=k<2?(RR(0,2)?0:1):Math.max(1,Math.round(k/3)),got=pool.filter(t=>t.must).slice(0,k),mu=pool.filter(t=>xMulti(t)&&!got.includes(t)),si=pool.filter(t=>!xMulti(t)&&!got.includes(t));
-  while(got.length<k&&got.filter(xMulti).length<want&&mu.length)got.push(mu.shift());
+  const want=k<2?(RR(0,2)?0:1):Math.max(1,Math.round(k/3)),got=[],mu=pool.filter(xMulti),si=pool.filter(t=>!xMulti(t));
+  /* maths has few of these, so one is not asked again until B.gap exams have passed */
+  const old=t=>!B.gap||!used[t.id]||used[t.id]<=now-B.gap;
+  while(got.length<k&&got.length<want&&mu.length&&old(mu[0]))got.push(mu.shift());
   while(got.length<k&&(si.length||mu.length))got.push((si.length?si:mu).shift());out=out.concat(got)});
  save.examL=out.map(t=>t.id);return xShuf(out).sort((a,b)=>a.d-b.d)}
 const xMulti=t=>t.mu==null?(t.mu=!!t.fn().multi):t.mu;
@@ -25,14 +28,21 @@ function xStart(ts,retest,sec=XDEF.sec){
  let w=xShuf(qs.filter(q=>q.r));const keep=new Set(w.filter(q=>xBy(q.id).must));w.forEach(q=>{if(keep.size<Math.ceil(qs.length/2))keep.add(q)});
  qs.forEach(q=>{if(!keep.has(q))q.r=null;delete q._bad});
  save.exam={mk:1,sec,qend:Date.now()+sec*1000,retest:retest?1:0,qs,a:qs.map(()=>({s:[],r:-1,lock:0})),i:0,hi:0,tl:qs.map(()=>sec*1000)};store();xShow()}
-function examResume(){const x=save.exam;if(!x||!x.qs)return false;x.sec=x.sec||XDEF.sec;if(!x.qend)x.qend=Date.now()+x.sec*1000;if(!x.tl){x.tl=x.qs.map((_,n)=>n<x.i?0:x.sec*1000);x.hi=x.i}xwResume();if(Date.now()>=x.qend)xNext(1);else xShow();return true}
+function examResume(){const x=save.exam;if(!x||!x.qs)return false;if(x.pz!=null){xwResume();xPaused();return true}x.sec=x.sec||XDEF.sec;if(!x.qend)x.qend=Date.now()+x.sec*1000;if(!x.tl){x.tl=x.qs.map((_,n)=>n<x.i?0:x.sec*1000);x.hi=x.i}xwResume();if(Date.now()>=x.qend)xNext(1);else xShow();return true}
 const xLeave=()=>{xTools(true);home()},xTools=on=>{g('tb').hidden=!on;if(!on)g('tp').hidden=true};
 
 function examHome(){clearInterval(TM);CUR={};SESS=null;xTools(false);const RP=rpAll();
  app.innerHTML=`<button class="back" id="bk">Back</button><h1>Thinking exam</h1><p class="sub">${isBio()?'Life Processes, harder level. It checks whether you can use the chapter, not just remember it.':'It checks how you think, not how fast you calculate.'}</p>
- <div class="card"><b>Before you start</b><ul><li>You get <b><span id="xt">${xMin((save.examSet||XDEF).sec)}</span> for each question</b>. When the time runs out, the next question appears.</li><li>The clock keeps running if you close or refresh the page.</li><li>Round boxes mean one answer. Square boxes mean select <b>every</b> correct answer.</li>${isBio()?'<li>Read every option. More than one can sound true, but only the correct ones answer the question.</li>':'<li>Sometimes “nothing cancels” or “no mistake” is the right answer.</li>'}<li><b>Marks:</b> +4 for fully correct, −1 for wrong, 0 for skipped. If a question has several correct answers and you choose only some of them, with no wrong ones, you get +2.</li><li>Tap your answer again to clear it.</li><li>Some questions then ask why. Your first answer locks when the “why” appears.</li><li>You can skip a question and go back to it later.</li><li>Use A+ and A− to make the question bigger or smaller.</li><li>Each question has its own clock. It stops when you move to another question, and carries on from the same time when you go back. Once a question’s time has run out, you can’t open it again.</li><li>The exam opens in full screen. Stay in it until you finish.</li><li>Your progress is shared live with the person who set this exam. They are also told if you leave full screen, switch to another tab, app or desktop, close the page or press screenshot keys.</li>${isBio()?'':'<li>Keep rough paper next to you and write your steps.</li>'}</ul><div class="row"><button class="go" id="go">Start the exam</button>${RP.length?'<button id="lr">See the last report</button>':''}</div></div>
+ <div class="card"><b>Before you start</b><ul><li>You get <b><span id="xt">${xMin((save.examSet||XDEF).sec)}</span> for each question</b>. When the time runs out, the next question appears.</li><li>The clock keeps running if you close or refresh the page.</li><li>Round boxes mean one answer. Square boxes mean select <b>every</b> correct answer.</li>${isBio()?'<li>Read every option. More than one can sound true, but only the correct ones answer the question.</li>':'<li>Sometimes “nothing cancels” or “no mistake” is the right answer.</li>'}<li><b>Marks:</b> +4 for fully correct, −1 for wrong, 0 for skipped. If a question has several correct answers and you choose only some of them, with no wrong ones, you get +2.</li><li>Tap your answer again to clear it.</li><li>Some questions then ask why. Your first answer locks when the “why” appears.</li><li>You can skip a question and go back to it later.</li><li>Use A+ and A− to make the question bigger or smaller.</li><li>Each question has its own clock. It stops when you move to another question, and carries on from the same time when you go back. Once a question’s time has run out, you can’t open it again.</li><li>The exam opens in full screen. Stay in it until you finish.</li><li>The person who set this exam can pause it. Your clock stops until you continue.</li><li>Your progress is shared live with the person who set this exam. They are also told if you leave full screen, switch to another tab, app or desktop, close the page or press screenshot keys.</li>${isBio()?'':'<li>Keep rough paper next to you and write your steps.</li>'}</ul><div class="row"><button class="go" id="go">Start the exam</button>${RP.length?'<button id="lr">See the last report</button>':''}</div></div>
  <h2>Past reports</h2><div id="rl"></div>`;rpList(g('rl'));
  g('bk').onclick=xLeave;const st=xSettings().then(s=>{if(g('xt'))g('xt').textContent=xMin(s.sec);return s});g('go').onclick=async()=>{fsGo();g('go').disabled=true;const s=await st;if(g('go'))xStart(xPick(s.n),0,s.sec)};if(g('lr'))g('lr').onclick=()=>xReport(RP[RP.length-1])}
+
+/* The parent can pause the exam. x.pz = the time left (ms) on the question when it was paused, x.pr = the parent has let it go on.
+   The question stays hidden, and the clock starts again only when the student presses Continue. */
+function xPause(on){const x=save.exam;if(!x)return;if(on){if(x.pz==null){if(!xwLive)return;xwClose();x.pz=Math.max(1000,x.qend-Date.now())}else if(!x.pr)return;x.pr=0}else{if(x.pz==null||x.pr)return;x.pr=1}store();xPaused();lvSend(x)}
+function xPaused(){clearInterval(TM);xTools(false);CUR={};SESS=null;const x=save.exam;xwStart();xwCover();
+ app.innerHTML=`<h1>Exam paused</h1><div class="card"><p>${x.pr?'You can go on now. The clock starts when you press the button.':'The person who set this exam has paused it. Your clock has stopped and your answers are safe.'}</p><p class="sub" role="status">${x.pr?'':'Keep this page open. A button appears here when you can go on.'}</p>${x.pr?'<div class="row"><button class="go" id="pg">Continue the exam</button></div>':''}</div>`;
+ if(x.pr)g('pg').onclick=()=>{fsGo();x.qend=Date.now()+x.pz;delete x.pz;delete x.pr;xwSeen=false;store();xShow();scrollTo(0,0);setTimeout(xwEvent,1200)}}
 
 const xOpts=(os,on,multi,dis,k)=>os.map((o,j)=>`<button class="opt" data-${k}="${j}" aria-pressed="${on(j)}" ${dis?'disabled':''}><span class="mk ${multi?'':'o'}" aria-hidden="true">${on(j)?'✓':''}</span><span>${o.t}</span></button>`).join('');
 /* One question at a time. Each has its own clock: x.tl holds the time left (ms) on the ones not on screen, x.qend is when the one on screen runs out.

@@ -5,7 +5,7 @@
 //          GET ?mine=list          a signed-in student's own past reports (?mine=<id> is one report)
 //          POST                    an exam saves its progress (needs a token once that student has a login)
 // Parent (header x-parent-code = PARENT_CODE):  GET  everything for the dashboard (?reports=1 adds the list of past
-//          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins
+//          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins,  PUT ?pause=1  pause or resume an exam
 // Needs an Upstash Redis database connected to the project (it adds the URL and token variables itself).
 const crypto = require('crypto');
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -42,17 +42,27 @@ const tokenKid = (t, kids) => {
   return KIDS[id] && Object.hasOwn(KIDS, id) && kids[id].hash && same(t, sign(id, kids[id])) ? id : null;
 };
 
+// Which student a progress update or report belongs to. An exam that has started keeps its student even if the password is
+// changed meanwhile: its id is a long random secret that only that browser knows.
+async function examKid(token, id) {
+  const kids = await loadKids(), kid = tokenKid(token, kids);
+  if (kid) return kid;
+  if (!token && !kids.k1.hash) return 'k1';
+  const old = parse((await redis([['GET', 'exam:' + id]]))[0]);
+  return token && old && Object.hasOwn(KIDS, old.kid) ? old.kid : null;
+}
+
 // Keep only the fields we know, with size limits. Nothing in a POST is trusted.
 function clean(b) {
   if (!b || typeof b !== 'object' || !/^[a-z0-9]{16,32}$/.test(b.id || '') || !Array.isArray(b.qs) || !b.qs.length || b.qs.length > 100) return null;
   if (!int(b.i, b.qs.length - 1) || !int(b.left, 600)) return null;
   const marks = ['ok', 'part', 'wrong', 'blank', ''];
   return { id: b.id, i: b.i, left: b.left, done: b.done ? 1 : 0, retest: b.retest ? 1 : 0, mk: b.mk ? 1 : 0,
-    evn: int(b.evn, 9999) ? b.evn : 0, sh: int(b.sh, 9999) ? b.sh : 0, nofs: b.nofs ? 1 : 0,
+    evn: int(b.evn, 9999) ? b.evn : 0, sh: int(b.sh, 9999) ? b.sh : 0, nofs: b.nofs ? 1 : 0, pz: int(b.pz, 2) ? b.pz : 0,
     ev: (Array.isArray(b.ev) ? b.ev.slice(-30) : []).filter(e => e && ['hide', 'blur', 'fs', 'reload', 'shot'].includes(e.k) && int(e.q, 99) && int(e.ago, 864000) && (e.s === -1 || int(e.s, 864000)))
       .map(e => ({ k: e.k, q: e.q, s: e.s, at: Date.now() - e.ago * 1000 })),
     q: text(b.q, 600), chosen: text(b.chosen, 600),
-    qs: b.qs.map(x => ({ s: int(x && x.s, 6) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '' })) };
+    qs: b.qs.map(x => ({ s: int(x && x.s, 9) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '' })) };
 }
 
 async function saveReport(b, kid, res) {
@@ -82,7 +92,8 @@ async function saveKid(b, res) {
     if (user === other.user) return res.status(400).json({ error: 'username taken' });
     if ((pw || !k.hash) && (pw.length < 6 || pw.length > 64)) return res.status(400).json({ error: 'bad password' });
     k.user = user;
-    if (pw) { k.salt = crypto.randomBytes(16).toString('hex'); k.hash = hashPw(pw, k.salt); }
+    // the same password again must not sign the student out
+    if (pw && !(k.hash && same(hashPw(pw, k.salt), k.hash))) { k.salt = crypto.randomBytes(16).toString('hex'); k.hash = hashPw(pw, k.salt); }
   } else if (k.hash) return res.status(400).json({ error: 'bad username' });
   await redis([['SET', 'kid:' + b.kid, JSON.stringify(k)]]);
   return res.status(200).json({ ok: 1 });
@@ -120,7 +131,9 @@ module.exports = async (req, res) => {
     if (req.method === 'POST' && qs.get('report')) {
       const k = 'rate:report:' + ip, [n] = await redis([['INCR', k], ['EXPIRE', k, 600, 'NX']]);
       if (n > 60) return res.status(429).json({ error: 'too many' });
-      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash || req.headers['x-kid-token'] ? null : 'k1');
+      const rid = String((req.body && req.body.id) || '');
+      if (!/^[a-z0-9]{16,32}$/.test(rid)) return res.status(400).json({ error: 'bad report' });
+      const kid = await examKid(req.headers['x-kid-token'], rid);
       if (!kid) return res.status(401).json({ error: 'login' });
       return await saveReport(req.body, kid, res);
     }
@@ -130,10 +143,11 @@ module.exports = async (req, res) => {
       const k = 'rate:post:' + ip;
       const [n] = await redis([['INCR', k], ['EXPIRE', k, 600, 'NX']]);
       if (n > 800) return res.status(429).json({ error: 'too many' });
-      const kids = await loadKids(), kid = tokenKid(req.headers['x-kid-token'], kids) || (kids.k1.hash || req.headers['x-kid-token'] ? null : 'k1');
+      const kid = await examKid(req.headers['x-kid-token'], p.id);
       if (!kid) return res.status(401).json({ error: 'login' });
-      await redis([['SET', 'exam:' + p.id, JSON.stringify({ ...p, kid, t: now }), 'EX', WEEK], ['ZADD', 'exams', now, p.id], ['ZREMRANGEBYRANK', 'exams', 0, -41], ['EXPIRE', 'exams', WEEK]]);
-      return res.status(200).json({ ok: 1 });
+      // the answer tells the exam page whether the parent has paused it
+      const out = await redis([['GET', 'pause:' + p.id], ['SET', 'exam:' + p.id, JSON.stringify({ ...p, kid, t: now }), 'EX', WEEK], ['ZADD', 'exams', now, p.id], ['ZREMRANGEBYRANK', 'exams', 0, -41], ['EXPIRE', 'exams', WEEK]]);
+      return res.status(200).json({ ok: 1, pause: String(out[0]) === '1' });
     }
     if (req.method === 'GET' || req.method === 'PUT') {
       const want = process.env.PARENT_CODE || '';
@@ -141,6 +155,12 @@ module.exports = async (req, res) => {
       const k = 'rate:code:' + ip;
       if (await tooMany(k)) return res.status(429).json({ error: 'too many' });
       if (!same(String(req.headers['x-parent-code'] || ''), encodeURIComponent(want))) { await miss(k); return res.status(401).json({ error: 'code' }); }
+      if (req.method === 'PUT' && qs.get('pause')) {
+        const b = req.body || {}, id = String(b.id || '');
+        if (!/^[a-z0-9]{16,32}$/.test(id)) return res.status(400).json({ error: 'bad exam' });
+        await redis([['SET', 'pause:' + id, b.on ? '1' : '0', 'EX', WEEK]]);
+        return res.status(200).json({ ok: 1 });
+      }
       if (req.method === 'PUT') return await saveKid(req.body, res);
       if (qs.get('report')) {
         const id = qs.get('report'), kid = qs.get('kid') || '';
@@ -154,8 +174,8 @@ module.exports = async (req, res) => {
         reports = Object.fromEntries(Object.keys(KIDS).map((id, i) => [id, l[i].map(reportRow)]));
       }
       const kids = await loadKids(), [ids] = await redis([['ZREVRANGE', 'exams', 0, 19]]);
-      const rows = ids.length ? (await redis([['MGET', ...ids.map(i => 'exam:' + i)]]))[0] : [];
-      return res.status(200).json({ now, reports, exams: rows.filter(Boolean).map(parse),
+      const [rows, stop] = ids.length ? await redis([['MGET', ...ids.map(i => 'exam:' + i)], ['MGET', ...ids.map(i => 'pause:' + i)]]) : [[], []];
+      return res.status(200).json({ now, reports, exams: rows.map((r, i) => r && { ...parse(r), pause: String(stop[i]) === '1' }).filter(Boolean),
         kids: Object.keys(KIDS).map(id => ({ id, sub: KIDS[id], name: kids[id].name || '', user: kids[id].user || '', has: !!kids[id].hash, settings: settings(kids[id]) })) });
     }
     return res.status(405).json({ error: 'GET, POST or PUT only' });

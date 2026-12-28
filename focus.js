@@ -7,12 +7,13 @@ const fsCan=()=>!!(fsRoot.requestFullscreen||fsRoot.webkitRequestFullscreen)&&(d
 const fsGo=async()=>{if(!fsCan()||fsOn())return;try{await (fsRoot.requestFullscreen?fsRoot.requestFullscreen({navigationUI:'hide'}):fsRoot.webkitRequestFullscreen())}catch(e){}};
 const fsEnd=()=>{if(fsOn())try{const p=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 let xwLive=false,xwSeen=false,xwWait=0;const XRANK={fs:1,blur:2,hide:3,reload:4};
-const xwNeed=()=>save.exam&&fsCan()&&!save.exam.nofs&&!fsOn();
+const xwPz=()=>!!save.exam&&save.exam.pz!=null; /* paused by the parent: nothing is recorded */
+const xwNeed=()=>save.exam&&!xwPz()&&fsCan()&&!save.exam.nofs&&!fsOn();
 const xwNow=()=>document.hidden?'hide':!document.hasFocus()?'blur':xwSeen&&xwNeed()?'fs':'';
 function xwLog(k){const x=save.exam;x.ev=(x.ev||[]).concat({k,q:x.i,at:Date.now(),s:-1}).slice(-30);x.evn=(x.evn||0)+1}
 const xwOpen=()=>(save.exam&&save.exam.ev||[]).find(e=>e.s<0)||null;
 const xwClose=()=>{const e=xwOpen();if(e)e.s=Math.round((Date.now()-e.at)/1000)};
-function xwCheck(){if(!xwLive||!save.exam)return;const k=xwNow(),e=xwOpen();
+function xwCheck(){if(!xwLive||!save.exam||xwPz())return;const k=xwNow(),e=xwOpen();
  if(k&&!e)xwLog(k);else if(k&&XRANK[k]>XRANK[e.k])e.k=k;else if(!k&&e)xwClose();else return;
  store();lvSend(save.exam)}
 /* hiding is recorded at once because the page may be frozen; the rest waits a moment so a flicker is not reported */
@@ -24,12 +25,12 @@ function xwCover(){let c=g('xc');if(!xwLive||!xwNeed()){if(c)c.remove();return}i
 function xwStart(){if(xwLive)return;xwLive=true;xwSeen=fsOn();setTimeout(xwEvent,1200)}
 function xwStop(){if(!xwLive)return;xwClose();xwLive=false;clearTimeout(xwWait);xwCover();fsEnd()}
 /* the page was closed or refreshed during the exam */
-function xwResume(){const e=xwOpen();if(!e)xwLog('reload');else e.k='reload';xwClose();store()}
+function xwResume(){if(xwPz())return;const e=xwOpen();if(!e)xwLog('reload');else e.k='reload';xwClose();store()}
 ['fullscreenchange','webkitfullscreenchange','visibilitychange'].forEach(t=>document.addEventListener(t,xwEvent));
 addEventListener('blur',xwEvent);addEventListener('focus',xwEvent);
-addEventListener('pagehide',()=>{if(xwLive&&save.exam&&!xwOpen()){xwLog('hide');store();lvSend(save.exam)}});
+addEventListener('pagehide',()=>{if(xwLive&&save.exam&&!xwPz()&&!xwOpen()){xwLog('hide');store();lvSend(save.exam)}});
 let xwKeys=0,xwShotAt=0,xwShotWait=0;
-function xwShot(){clearTimeout(xwShotWait);if(!xwLive||!save.exam||Date.now()-xwShotAt<2000)return;xwShotAt=Date.now();xwKeys=0;xwLog('shot');const x=save.exam;x.ev[x.ev.length-1].s=0;x.sh=(x.sh||0)+1;store();lvSend(x)}
+function xwShot(){clearTimeout(xwShotWait);if(!xwLive||!save.exam||xwPz()||Date.now()-xwShotAt<2000)return;xwShotAt=Date.now();xwKeys=0;xwLog('shot');const x=save.exam;x.ev[x.ev.length-1].s=0;x.sh=(x.sh||0)+1;store();lvSend(x)}
 /* Print Screen; Cmd/Win + Shift + 3, 4, 5, 6 or S. macOS usually hides the last key from the page, so Cmd + Shift alone counts
    after a moment, unless another key shows that it was an ordinary shortcut such as Cmd + Shift + T. */
 const xwKey=e=>{if(!xwLive)return;if(e.key=='PrintScreen'||e.code=='PrintScreen')return xwShot();if(e.type!='keydown'||e.repeat||!e.metaKey||!e.shiftKey)return;

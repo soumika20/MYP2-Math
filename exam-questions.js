@@ -28,8 +28,10 @@ const TAGS={
  stop:['Stops before the final step','Read the last sentence again. Selling price = cost price + profit.'],
  base:['Takes the percentage of the wrong amount','Profit and loss percentages are taken on the cost price.'],
  pile:['Adds or cancels percentages of different amounts','Do one percentage at a time. The second one uses the new amount.'],
+ read:['Does not turn the words into the right algebra','Say what x stands for, then translate one phrase at a time.'],
+ info:['Misjudges how much information there is','Count the unknowns, and check what each clue really tells you.'],
  slip:['Small sign or number slip','Put a number in for x in both versions and compare.']};
-const SECS=['What can cancel?','What can move across?','Hidden common factors','Signs and brackets','Always, sometimes or never?','Profit and loss','Substitution'];
+const SECS=['What can cancel?','What can move across?','Hidden common factors','Signs and brackets','Always, sometimes or never?','Profit and loss','Substitution','Mix and match'];
 
 const XT=(()=>{
 const pick=a=>a[RR(0,a.length-1)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RR(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -311,4 +313,232 @@ add('p10',5,2,()=>{const C=RR(2,12)*100,P=C/4,S=C+P;return mk({fix:1,q:`Somethin
 add('b11',6,3,()=>{const p=RR(3,7);return mk({fix:1,q:`x = −${p}. Which of these are equal to ${p*p}?`,multi:1,nk:RR(2,3),nt:3,ok:[c(`x${Sq}`),c(`(−${p})${Sq}`),c(`−${p}x`)],
  tr:[t(`−x${Sq}`,'sgn','“Two minuses make a plus.” Here x is squared first, and then the minus is put in front.',null,1),t(`${p}x`,'sgn',`This is ${p} × −${p}, which is negative.`),t(`−${p}${Sq}`,'order',`Without a bracket, only ${p} is squared.`),t('−2x','sq','“Squared means times 2.”')],
  e:`Put −${p} in a bracket. (−${p})${Sq} = ${p*p}, and −${p} × −${p} = ${p*p}. But −x${Sq} = −${p*p}.`})});
+/* ================= second set: puzzles, stories, missing numbers, arguments, mixed topics ================= */
+const Bx='<b>□</b>',ln=(...l)=>l.map(x=>`<span class="ln">${x}</span>`).join(''),four=(l,k,tag,w)=>l.map((n,i)=>i==k?c(n):t(n,tag,w[i]));
+/* cancelling */
+add('c12',0,1,()=>{const a=RR(3,6),k=RR(2,9);return mk({q:`${fr(`${a}x + ${Bx}`,a)} = x + ${k}<br>Which number is hidden in the box?`,ok:[c(M(a*k))],
+ tr:[t(M(k),'cut',`“The ${a}s cancel and the ${k} stays.” Then only the first term was divided.`,null,1),t(M(a+k),'dir',`“${a} and ${k} go together, so add.”`),t(M(a*a*k),'dir',`“Multiply by ${a} for the x and again for the bottom.”`)],
+ e:`The bottom divides both terms, so the hidden number ÷ ${a} must be ${k}. It is ${a} × ${k} = ${a*k}.`})},{ch:1});
+add('c13',0,2,()=>{const k=RR(2,9),sw=RR(0,1),A=`${fr(`x${Sq} + ${k}x`,'x')} = x + ${k}`,B=`${fr(`x${Sq} + ${k}`,'x')} = x + ${k}`;return mk({q:`Two students disagree.${ln('Asha: '+(sw?B:A),'Ravi: '+(sw?A:B))}Who is right?`,
+ keep:four(['Only Asha','Only Ravi','Both','Neither'],sw,'cut',['“An x cancels, so it works.” One term has no x in it.','“An x cancels, so it works.” One term has no x in it.','“They look the same.” Check whether every term on top contains x.','“There is a plus, so nothing ever cancels.” One of the tops has x in both terms.']),
+ e:`x divides both terms of x${Sq} + ${k}x, but only the first term of x${Sq} + ${k}. Test x = 1 in both.`})},{ch:1});
+add('c14',0,2,()=>{const k=RR(2,9),n=RR(2,9);return mk({q:`For which values of x does ${fr(n,`x(x − ${k})`)} have <b>no value</b>?`,ok:[c(`x = 0 and x = ${k}`)],
+ tr:[t(`Only x = ${k}`,'zero','“Only the bracket matters.” The x outside can be 0 too.',null,1),t('Only x = 0','zero','“Only x itself can’t be 0.” The bracket can be 0 too.'),t(`x = 0 and x = −${k}`,'sgn',`“There is a −${k} in it.” Put −${k} into the bracket and see.`),t('It always has a value','zero','“You can put in any number.” You can’t divide by 0.')],
+ e:`A fraction has no value when its bottom is 0. x(x − ${k}) = 0 when x = 0 or when x = ${k}.`})},{ch:1});
+add('c15',0,1,()=>{const k=pick([6,7,8,9,12]),[a,b]=pick([[37,13],[46,4],[28,12],[61,9],[73,7]]);return mk({fix:1,q:`Work this out the quick way: ${fr(`${k} × ${a} + ${k} × ${b}`,k)}`,ok:[c(M(a+b))],
+ tr:[t(M(a+k*b),'cut',`“Cancel the first ${k}.” The second ${k} is divided too.`,null,1),t(M(k*(a+b)),'cut','“Take out the common number.” It still has to be divided by the bottom.'),t(M(a*b),'mid','“Cancel and multiply what is left.”')],
+ e:`${k} is a factor of both parts: ${k}(${a} + ${b}) ÷ ${k} = ${a+b}. This is exactly how ${fr('ax + ay','a')} becomes x + y.`})},{ch:1});
+add('c16',0,3,()=>{const k=RR(2,8),a=RR(2,5);return mk({q:`Simplify ${fr(`x${Sq} − ${k*k}`,`${a}x + ${a*k}`)}`,f:x=>(x-k)/a,ok:[c(fr(`x − ${k}`,a),x=>(x-k)/a)],
+ tr:[t(fr(`x + ${k}`,a),'slip','“One bracket cancels.” The wrong one was crossed out.',x=>(x+k)/a,1),t(fr(`x − ${k}`,`${a}x`),'cut','“x² and x cancel first.”',x=>(x-k)/(a*x)),t(`x − ${k}`,'half',`“The bottom is x + ${k}.” The ${a} is still there.`,x=>x-k),t(fr(`x − ${k*k}`,a+k),'cut','“Cross out x and add the rest.”',x=>(x-k*k)/(a+k))],none:none(NC,0,'“The top and bottom look different.” Factorise both.'),
+ e:`Factorise both: ${fr(`(x + ${k})(x − ${k})`,`${a}(x + ${k})`)}. The bracket (x + ${k}) cancels.`})},{ch:1});
+add('c17',0,1,()=>{const b=RR(2,5),m=RR(2,6);return mk({fix:1,q:`Simplify ${fr(`${b*m}x${Sq}y`,`${b}xy`)}`,ok:[c(`${m}x`)],
+ tr:[t(`${m}xy`,'cut','“y over y leaves y.” It leaves 1.',null,1),t(`${b*m-b}x`,'dir',`“${b*m} − ${b}.” Cancelling is dividing, not subtracting.`),t(`${m}x${Sq}`,'cut','“Only the y cancels.”'),t(M(m),'cut','“All the letters cancel.” The top has one more x.')],
+ e:`Everything here is multiplied, so each piece can be divided: ${b*m} ÷ ${b} = ${m}, x² ÷ x = x and y ÷ y = 1.`})},{ch:1});
+add('c18',0,2,()=>{const k=RR(2,6),d=RR(3,7),n=RR(2,5);return mk({q:`Which of these leave the value of ${fr(`x + ${k}`,d)} <b>unchanged</b>?`,multi:1,nk:RR(2,3),nt:3,ok:[c(`Multiply the top and the bottom by ${n}`),c('Multiply the top and the bottom by −1'),c('Divide the top and the bottom by 2')],
+ tr:[t(`Add ${n} to the top and the bottom`,'cut','“Do the same to both.” That rule is for the two sides of an equation.',null,1),t('Square the top and the bottom','sq','“Do the same to both.” ½ squared is ¼.'),t(`Subtract ${k} from the top and the bottom`,'cut',`“The ${k} goes away.”`),t(`Multiply only the top by ${n}`,'bal','“It is only a bigger way to write it.”')],
+ e:'Only multiplying or dividing the top and the bottom by the same number (not 0) keeps a fraction equal.'})},{ch:1});
+/* moving across */
+add('m10',1,2,()=>{const a=RR(6,9),cc=RR(2,4),b=RR(2,9),d=RR(2,9);return mk({q:`A student writes:${ln(`${a}x − ${b} = ${cc}x + ${d}`,`${a+cc}x = ${d+b}`)}What went wrong?`,ok:[c(`${cc}x moved across without changing its sign`)],
+ tr:[t(`The ${b} should have been subtracted from ${d}`,'dir',`“It has a minus.” Undoing −${b} means adding ${b}, so that part is right.`,null,1),t('Nothing went wrong','chk','“x’s on one side and numbers on the other.” Check the sign of each move.'),t(`You must divide by ${a} first`,'order','“Get x alone first.” That is possible, but not required.')],
+ e:`Subtract ${cc}x from both sides: ${a-cc}x − ${b} = ${d}. Then add ${b}: ${a-cc}x = ${d+b}.`})});
+add('m11',1,2,()=>{const a=RR(2,5),b=RR(2,5)+4,k=RR(2,9),cc=RR(2,9),d=cc+a;return mk({q:`${fr(`${a}(x − ${k})`,b)} + ${cc} = ${d}<br>Which order of steps gets x alone?`,ok:[c(`Subtract ${cc}, multiply by ${b}, divide by ${a}, add ${k}`)],
+ tr:[t(`Add ${k}, divide by ${a}, multiply by ${b}, subtract ${cc}`,'order',`“Start next to the x.” The ${k} is locked inside.`,null,1),t(`Subtract ${cc}, divide by ${b}, multiply by ${a}, add ${k}`,'dir','“Do what I see.” Each step must undo, not repeat.'),t(`Subtract ${cc}, multiply by ${b}, add ${k}, divide by ${a}`,'part',`“Add ${k} before removing the ${a}.” The ${a} multiplies the ${k} too.`)],
+ e:`Think of wrapping a parcel. x had ${k} subtracted, then × ${a}, then ÷ ${b}, then + ${cc}. Unwrap in reverse, with the opposite operations.`})});
+add('m12',1,2,()=>{const cc=RR(2,4),a=cc+RR(2,4),x0=RR(1,7),b=RR(2,9),d=(a-cc)*x0-b;if(d<=0)return T.find(q=>q.id=='m12').fn();return mk({q:`Solve ${a}x − ${b} = ${cc}x + ${d}`,x0,ok:[c(`x = ${x0}`,x=>x-x0)],
+ tr:[t(`x = ${fr(d+b,a+cc)}`,'dir',`“Collect ${a}x and ${cc}x.” Moving ${cc}x changes its sign.`,x=>x-(d+b)/(a+cc),1),t(`x = ${fr(M(d-b),a-cc)}`,'dir',`“Take ${b} away.” Undo −${b} by adding.`,x=>x-(d-b)/(a-cc)),t(`x = ${d+b}`,'stop','“The numbers are together.” Still divide by what multiplies x.',x=>x-(d+b))],
+ e:`Subtract ${cc}x and add ${b}: ${a-cc}x = ${d+b}, so x = ${x0}. Check: both sides are ${a*x0-b}.`})});
+add('m13',1,2,()=>{const a=RR(2,5),k=RR(2,6),x0=RR(2,7),r=a*x0+a*k;return mk({q:`Three of these are the same equation in disguise. Which one is <b>different</b>?`,ok:[c(`${a}x + ${k} = ${r}`)],
+ tr:[t(`${a}x + ${a*k} = ${r}`,'bal','This is one of the three that match.'),t(`x + ${k} = ${x0+k}`,'bal',`It looks different, but it is the first one with both sides divided by ${a}.`),t(`${2*a}x + ${2*a*k} = ${2*r}`,'bal','It looks different, but both sides were only doubled.')],
+ e:`The three matching ones all have x = ${x0}. In ${a}x + ${k} = ${r}, only the ${k} was divided by ${a}, so the balance is broken.`})});
+add('m14',1,1,()=>{const b=RR(2,5),m=RR(2,6),d=pick([7,11,13]);return mk({q:`${fr(b*m,'x')} = ${fr(b,d)}<br>What is x?`,ok:[c(M(m*d))],
+ tr:[t(M(b*m-b+d),'dir',`“The top grew by ${b*m-b}, so the bottom grows by ${b*m-b}.” Fractions scale by multiplying.`,null,1),t(fr(d,m),'cross',`“The top is ${m} times bigger, so the bottom is ${m} times smaller.”`),t(M(b*m*d),'stop',`“Cross-multiply.” Still divide by ${b}.`),t(M(m+d),'add',`“× ${m} on top, so + ${m} below.”`)],
+ e:`The top is ${m} times as big, so the bottom must be ${m} times as big too: ${d} × ${m} = ${m*d}.`})});
+add('m15',1,2,()=>{const a=RR(2,6),r=RR(1,6),k=r+RR(1,6),x0=a*(k-r);return mk({q:`Solve ${k} − ${fr('x',a)} = ${r}`,x0,ok:[c(`x = ${x0}`,x=>x-x0)],
+ tr:[t(`x = ${M(-x0)}`,'sgn','“Move the number, then multiply.” The minus in front of the fraction was lost.',x=>x+x0,1),t(`x = ${a*k-r}`,'one',`“Multiply by ${a}.” The ${r} was not multiplied.`,x=>x-a*k+r),t(`x = ${a*(k+r)}`,'dir','“Bring the numbers together by adding.”',x=>x-a*(k+r)),t(`x = ${k-r}`,'stop',`“${k} minus what is ${r}?” That is the whole fraction, not x.`,x=>x-k+r)],
+ e:`Cover the fraction: ${k} minus something is ${r}, so the fraction is ${k-r}. Then x = ${a} × ${k-r} = ${x0}.`})});
+add('m16',1,3,()=>mk({q:'Which of these can you <b>always</b> do to an equation without changing its solutions?',multi:1,nk:RR(2,3),nt:3,ok:[c(`Add ${RR(3,9)} to both sides`),c(`Multiply both sides by −${RR(2,5)}`),c(`Subtract ${RR(2,5)}x from both sides`)],
+ tr:[t('Divide both sides by x','zero','“It makes the equation shorter.” If x = 0 is a solution, it is lost.',null,1),t('Multiply both sides by 0','zero','“Same thing to both sides.” Then 0 = 0, and everything is a solution.'),t('Square both sides','sq','“Same thing to both sides.” x = 3 has one solution, but x² = 9 has two.'),t('Multiply only the first term on each side','one','“Both sides changed.” Every term must be multiplied.')],
+ e:'Adding or subtracting anything is safe. Multiplying or dividing is safe only when the number can’t be 0. Squaring can create extra solutions.'}));
+/* factors */
+add('f12',2,1,()=>{const k=RR(3,9);return mk({q:`x${Sq} + ${Bx}x + ${k*k} = (x + ${k})${Sq}<br>Which number is hidden in the box?`,ok:[c(M(2*k))],
+ tr:[t(M(k),'mid','“The same number as in the bracket.” There are two middle products.',null,1),t(M(k*k),'sq','“Everything gets squared.”'),t('0','mid','“There is no middle term.”'),t(M(k+2),'add',`“${k} and the 2 from the square, added.”`)],
+ e:`(x + ${k})(x + ${k}) gives ${k}x twice, so ${2*k}x.`})});
+add('f13',2,2,()=>{const a=RR(2,7);let b;do{b=RR(2,7)}while(b==a);return mk({q:`A rectangle has area x${Sq} + ${a+b}x + ${a*b}. One side is x + ${a}. What is the other side?`,f:x=>x+b,ok:[c(`x + ${b}`,x=>x+b)],
+ tr:[t(`x${Sq} + ${b}x + ${a*b-a}`,'dir','“Take the side away from the area.” Area is side × side, so divide.',null,1),t(`x + ${a+b}`,'cut','“Divide the first two terms by x.”',x=>x+a+b),t(`x + ${a*b}`,'cut','“x² ÷ x, and keep the last number.”',x=>x+a*b),t(`x + ${a}`,'slip','“Both sides are the same.” That is only true for a square.',x=>x+a)],
+ e:`Area = side × side. ${a*b} ÷ ${a} = ${b}, and ${a} + ${b} = ${a+b} matches the middle: (x + ${a})(x + ${b}).`})});
+add('f14',2,1,()=>{const n=pick([99,49,19,29,39]);return mk({fix:1,q:`Use a factor to do this in your head: ${n}${Sq} + ${n}`,ok:[c(M(n*(n+1)))],
+ tr:[t(M(2*n*n),'like',`“Two ${n}s, so double ${n}².”`,null,1),t(M(n*n),'slip',`“Take out ${n} and nothing is left of the second one.” 1 is left.`),t(M(n*(n+2)),'add',`“${n} × (${n} + 2).”`)],
+ e:`${n}${Sq} + ${n} = ${n}(${n} + 1) = ${n} × ${n+1} = ${n*(n+1)}. It is x² + x = x(x + 1) with a number in it.`})});
+add('f15',2,3,()=>{const m=pick([20,30,50,100]),d=RR(1,3);return mk({fix:1,q:`Without squaring anything, find ${m+d}${Sq} − ${m-d}${Sq}`,ok:[c(M(4*m*d))],
+ tr:[t(M(4*d*d),'sq',`“${m+d} − ${m-d} = ${2*d}, then square it.”`,null,1),t(M(2*m),'unfin',`“Add them: ${2*m}.” Still multiply by the difference.`),t(M(2*d),'unfin','“Subtract them.” Still multiply by the sum.'),t(M(2*m+2*d),'add','“Sum and difference, added together.”')],
+ e:`Difference of squares: (${m+d} + ${m-d})(${m+d} − ${m-d}) = ${2*m} × ${2*d} = ${4*m*d}.`,r:why('Which pattern makes this quick?','a² − b² = (a + b)(a − b)',['a² − b² = (a − b)²','sq'],['a² − b² = 2(a − b)','sq'],['a² − b² = a − b','sq'])})});
+add('f16',2,2,()=>{const k=RR(2,8),a=RR(2,6);return mk({q:`Which of these have <b>x + ${k}</b> as a factor?`,multi:1,nk:RR(2,3),nt:3,ok:[c(`${a}x + ${a*k}`),c(`x${Sq} + ${k}x`),c(`x${Sq} − ${k*k}`)],
+ tr:[t(`x${Sq} + ${k*k}`,'mid','“It is made from x and the same number.” A sum of squares doesn’t factorise.',null,1),t(`${a}x + ${k}`,'half',`“Take out ${a}.” The ${k} has no ${a} in it.`),t(`x + ${a*k}`,'half',`“${a*k} contains ${k}.”`),t(`x${Sq} + ${k}`,'cut','“It has an x and the number.”')],
+ e:`Quick test: put x = −${k} in. If the answer is 0, then x + ${k} is a factor.`})});
+add('f17',2,3,()=>{const a=RR(2,7);let b;do{b=RR(2,7)}while(b==a);return mk({fix:1,q:`Factorise xy + ${a}x + ${b}y + ${a*b}`,ok:[c(`(x + ${b})(y + ${a})`)],
+ tr:[t(`(x + ${a})(y + ${b})`,'slip',`“${a} is next to x, so it goes with x.” Expand it and look at the middle terms.`,null,1),t(`x(y + ${a}) + ${b}(y + ${a})`,'unfin','“I took out what I could.” The whole bracket is still common.'),t(`(x + y)(${a} + ${b})`,'like','“Letters together, numbers together.”'),t(`xy(${a} + ${b})`,'like','“All of it has x or y.”')],
+ e:`Group in pairs: x(y + ${a}) + ${b}(y + ${a}) = (x + ${b})(y + ${a}).`})});
+/* signs */
+add('s10',3,2,()=>{const k=RR(2,9);return mk({q:`Simplify −(−(−(x − ${k})))`,f:x=>k-x,ok:[c(`${k} − x`,x=>k-x)],
+ tr:[t(`x − ${k}`,'sgn','“The minuses all cancel.” There are three of them.',x=>x-k,1),t(`−x − ${k}`,'sgn','“One minus is left, for the x.” It is for the whole bracket.',x=>-x-k,1),t(`x + ${k}`,'sgn','“Minuses make a plus.”',x=>x+k)],
+ e:`Two of the minuses undo each other, so one is left: −(x − ${k}) = ${k} − x.`})});
+add('s11',3,2,()=>mk({fix:1,q:'x is a positive number and y is a <b>negative</b> number. Which of these are <b>certain</b> to be positive?',multi:1,nk:RR(2,3),nt:3,ok:[c('x − y'),c('−y'),c(`y${Sq}`),c('−xy')],
+ tr:[t('x + y','tryone','“Positive comes first.” Try x = 1 and y = −5.',null,1),t('y − x','sgn','“Two minuses make a plus.” It is a negative made even smaller.'),t('xy','sgn','“A negative makes it change.” Positive × negative is negative.'),t(`−y${Sq}`,'sq','“Two minuses.” y² is already positive, and then the minus is put in front.')],
+ e:'Try x = 1 and y = −5. Then try x = 5 and y = −1. Taking away a negative adds, and the opposite of a negative is positive.'}));
+add('s12',3,2,()=>{const p=RR(3,9),k=RR(2,9);return mk({q:`${p} − (${Bx}) = ${p} − x + ${k}<br>What is hidden in the bracket?`,ok:[c(`x − ${k}`)],
+ tr:[t(`x + ${k}`,'sgn','“Copy what I see on the right.” The minus outside would change that plus.',null,1),t(`−x + ${k}`,'sgn','“Copy it with its signs.” Then the x would turn positive.'),t(`−x − ${k}`,'sgn','“Change only the second sign.”')],
+ e:`The minus outside changes both signs. To get −x + ${k}, the bracket must be x − ${k}.`})});
+add('s13',3,1,()=>{const n=RR(5,30);return mk({fix:1,q:`Find (−1)<sup>${n}</sup> + (−1)<sup>${n+1}</sup>`,ok:[c('0')],
+ tr:[t('−2','sq','“A negative stays negative.” An even power makes it positive.',null,1),t('2','sq','“Powers make it positive.” An odd power stays negative.'),t(M(-2*n-1),'sq','“The power tells me how many times to add.”'),t('−1','slip','“−1 to any power is −1.”')],
+ e:`One power is even and the other is odd, so one is 1 and the other is −1. They add to 0, whatever the numbers are.`})});
+add('s14',3,2,()=>{const a=pick([5,7,11]),k=pick([2,3,4,6]);return mk({q:`Simplify ${fr('x',a)} − ${fr(`x − ${k}`,a)}`,f:()=>k/a,ok:[c(fr(k,a),()=>k/a)],
+ tr:[t(`−${fr(k,a)}`,'sgn','“x − x is 0 and then −'+k+'.” The minus also changes that sign.',()=>-k/a,1),t('0','cut','“The same x and the same bottom, so nothing is left.”',()=>0),t(fr(`2x − ${k}`,a),'dir','“Put the tops together.” They are subtracted, not added.',x=>(2*x-k)/a),t(k,'cut','“The bottoms cancel too.”',()=>k)],
+ e:`Keep the second top in a bracket: x − (x − ${k}) = ${k}. So the answer is ${fr(k,a)}, for every x.`})});
+add('s15',3,1,()=>{const a=RR(5,12),b=RR(2,4),d=RR(2,5),g=RR(1,9);return mk({fix:1,q:`Find ${a} − ${b} × (−${d}) − ${g}`,ok:[c(M(a+b*d-g))],
+ tr:[t(M(a-b*d-g),'sgn','“Minus, then a negative, is still minus.”',null,1),t(M(-(a-b)*d-g),'order',`“${a} − ${b} first.”`,null,1),t(M(a+b*d+g),'sgn','“All the minuses become plus.”'),t(M(a-b-d-g),'like','“Take them all away.”')],
+ e:`Multiply first: ${b} × (−${d}) = −${b*d}. Then ${a} − (−${b*d}) − ${g} = ${a} + ${b*d} − ${g} = ${a+b*d-g}.`})});
+/* always, sometimes, never */
+add('t12',4,2,()=>asn('x is a whole number. x + (x + 1) + (x + 2) can be divided by 3 exactly',0,'It is 3x + 3 = 3(x + 1), so 3 is always a factor.',why('What proves it?','It equals 3(x + 1)',['1 + 2 + 3 = 6 works','tryone'],['There are three numbers','tryone','The numbers 1, 2 and 4 are three numbers too, but 7 can’t be divided by 3.'],['x + 3 can be divided by 3','like'])));
+add('t13',4,1,()=>asn(`${fr('x',2)} is smaller than x`,1,'It is true for 6, because 3 < 6. For x = −6, half is −3, which is bigger. For 0 they are equal.',why('For which numbers is it true?','Only positive numbers',['Every number','tryone'],['Only even numbers','tryone'],['Only negative numbers','sgn'])));
+add('t14',4,2,()=>{const a=pick([2,4,6]),k=pick([1,3,5,7]);return asn(`x is a whole number. ${a}x + ${k} is an even number`,2,`${a}x is always even, and even + odd is odd.`,why('Which part decides it?',`${k} is odd, and ${a}x is always even`,['It depends on whether x is even','tryone'],[`${a} is even, so the answer is even`,'one'],['Whole numbers can be odd or even','tryone']))});
+add('t15',4,2,()=>asn('x is a whole number. x(x + 1) is an even number',0,'x and x + 1 are neighbours, so one of them is even. An even number times anything is even.',why('Why?','One of two neighbouring numbers is always even',['x is even','tryone'],['x + 1 is even','tryone'],['It is x² + 1','one'])));
+add('t16',4,3,()=>asn(`If a is bigger than b, then a${Sq} is bigger than b${Sq}`,1,'5 > 3 gives 25 > 9. But 1 > −4, and 1 < 16.',why('Which pair shows that it can fail?','a = 1, b = −4',['a = 5, b = 3','tryone'],['a = 2, b = 1','tryone'],['a = 4, b = 0','tryone'])));
+add('t17',4,2,()=>{const k=RR(2,9);return asn(`x is not 0. ${fr(`x + ${k}`,'x')} = 1 + ${fr(k,'x')}`,0,`The bottom divides both terms: x ÷ x = 1 and ${k} ÷ x. A sum on top can be split.`,why(`Can this also be written as 1 + ${k}?`,`Only when x = 1`,['Yes, the x’s cancel','cut'],['Yes, when x is positive','cut'],['Never','tryone']))},{ch:1});
+add('t18',4,2,()=>{const a=RR(2,5);return mk({q:`Someone says: “${a}x is always bigger than x.” Which values of x prove that this is <b>wrong</b>?`,multi:1,nk:RR(2,3),nt:3,ok:[c('0'),c('−1'),c(M(-RR(2,9)))],
+ tr:[t('1','tryone',`Here ${a}x is ${a}, which is bigger. It supports the claim.`),t('½','tryone','“Fractions are always the exception.” Not here: it is still bigger.',null,1),t(M(RR(5,20)),'tryone','A large positive number supports the claim.')],
+ e:`For 0, both are 0. For a negative number, ${a}x is further below zero, so it is smaller. One such example is enough to prove “always” wrong.`})});
+/* profit and loss */
+add('p11',5,2,()=>{const d=pick([5,10,15,20]),n=RR(6,30),cs=RR(2,8)*5,s=cs+d,R=n*d;return mk({fix:1,q:`A stall costs ${rs(R)} to rent. Each juice costs ${rs(cs)} to make and sells for ${rs(s)}. How many must be sold to get back <b>all</b> the money spent?`,ok:[c(M(n))],
+ tr:[t(M(Math.ceil(R/s)),'stop','“Rent ÷ selling price.” Making each juice costs money too.',null,1),t(M(Math.ceil(R/cs)),'base','“Rent ÷ cost of a juice.”'),t(M(Math.ceil(R/(s+cs))),'dir','“Add the two prices.” What helps is the difference.'),t(M(n+cs),'add','“Then add the cost.”')],
+ e:`Each juice gives ${rs(s)} − ${rs(cs)} = ${rs(d)} towards the rent. ${R} ÷ ${d} = ${n}.`})});
+add('p12',5,3,()=>{const [m,d,r]=pick([[50,20,20],[40,10,26],[50,10,35],[60,25,20],[20,10,8],[30,10,17],[100,20,60]]);return mk({fix:1,q:`A shop marks everything ${m}% above cost, then gives ${d}% off the marked price. What is the profit percentage?`,ok:[c(r+'%')],
+ tr:[t(m-d+'%','pile',`“${m} − ${d}.” The discount is taken from the bigger, marked price.`,null,1),t(m+'%','stop','“That is how much was added.” The discount was missed.'),t(m+d+'%','pile','“Put the percentages together.”'),t(100-d+'%','base',`“${d}% off.” That is what is left of the marked price.`)],
+ e:`Take a cost of ₹100. Marked price ₹${100+m}. ${d}% off that leaves ₹${100+r}. Profit ${r}%.`})});
+add('p13',5,1,()=>{const [ca,pa,cb,pb]=pick([[200,40,500,75],[100,30,400,80],[250,50,600,90],[300,60,800,120]]),sw=RR(0,1),A=[ca,pa],B=[cb,pb],[u,v]=sw?[B,A]:[A,B],z=l=>l[1]/l[0]*100;return mk({fix:1,q:`Shop A buys a watch for ${rs(u[0])} and makes ${rs(u[1])} profit. Shop B buys one for ${rs(v[0])} and makes ${rs(v[1])} profit. Which has the better profit <b>percentage</b>?`,
+ keep:four(['Shop A','Shop B','They are the same','It can’t be worked out'],sw,'base',['“More rupees, so a better percentage.” Compare each profit with its own cost.','“More rupees, so a better percentage.” Compare each profit with its own cost.','“Both make a profit.” Work out each one out of 100.','“The selling prices are missing.” Cost and profit are enough.']),
+ e:`Shop A: ${u[1]} ÷ ${u[0]} = ${z(u)}%. Shop B: ${v[1]} ÷ ${v[0]} = ${z(v)}%. More rupees does not mean a bigger percentage.`})});
+add('p14',5,2,()=>{const n=RR(5,20),S=n*RR(10,30);return mk({q:`Meera buys ${n} pens at ₹x each and sells them all for ${rs(S)} in total. Which is her <b>profit</b> in ₹?`,f:x=>S-n*x,ok:[c(`${S} − ${n}x`,x=>S-n*x)],
+ tr:[t(`${n}x − ${S}`,'dir','“Cost first, then the selling price.” That gives the loss.',x=>n*x-S,1),t(`${S} − x`,'one','“Selling price minus cost.” x is the cost of only one pen.',x=>S-x,1),t(`${n}(${S} − x)`,'one',`“Profit on one, times ${n}.” But ${S} is already for all the pens.`,x=>n*(S-x)),t(`${S} + ${n}x`,'dir','“Put the money together.”',x=>S+n*x)],
+ e:`Total cost = ${n}x. Profit = selling price − cost = ${S} − ${n}x.`})});
+add('p15',5,2,()=>{const p=pick([10,20,25,40]),C=RR(2,12)*100,Z=C*(100-p)/100;return mk({fix:1,q:`A fan is sold for ${rs(Z)} at a ${p}% <b>loss</b>. What did it cost?`,ok:[c(rs(C))],
+ tr:[t(rs(Z*(100+p)/100),'base',`“Add ${p}% back.” The ${p}% is of the cost, not of ${rs(Z)}.`,null,1),t(rs(Z*(100-p)/100),'dir',`“A loss means take ${p}% away.” The cost must be more than ${rs(Z)}.`),t(rs(Z+p),'base',`“Add ${p}.”`)],
+ e:`${rs(Z)} is ${100-p}% of the cost. ${Z} ÷ ${(100-p)/100} = ${C}. Check: ${p}% of ${C} is ${C-Z}, and ${C} − ${C-Z} = ${Z}.`})});
+add('p16',5,3,()=>{const [a,b,r]=pick([[10,20,32],[20,20,44],[20,25,50],[10,50,65],[50,20,80],[10,10,21]]);return mk({fix:1,q:`A factory sells a chair to a shop at ${a}% profit. The shop sells it at ${b}% profit. How much more than the factory’s cost does the customer pay?`,ok:[c(r+'% more')],
+ tr:[t(a+b+'% more','pile',`“${a} + ${b}.” The second profit is on a bigger price.`,null,1),t(a*b/10+'% more','pile','“Multiply the percentages.”'),t(b+'% more','stop','“The last profit.” The factory added its own profit first.')],
+ e:`Start with ₹100. The shop pays ₹${100+a}. ${b}% of that is ₹${(100+a)*b/100}, so the customer pays ₹${100+r}.`})});
+add('p17',5,1,()=>{const C=RR(2,12)*100,p=pick([10,20,25,50]),pr=C*p/100,b=RR(0,2);const L=[`Cost ${rs(C)}, profit ${p}%. Find the selling price.`,b==1?`Profit = ${p}% of ${rs(C)} = ${rs(p)}`:`Profit = ${p}% of ${rs(C)} = ${rs(pr)}`,b==2?'Selling price = cost price − profit':'Selling price = cost price + profit',`Selling price = ${rs(b==1?C+p:b==2?C-pr:C+pr)}`];if(b==1&&pr==p)return T.find(q=>q.id=='p17').fn();
+ return spot(L,b,b==1?`Line 2 is wrong. ${p}% of ${rs(C)} is ${rs(pr)}, not ${rs(p)}.`:b==2?'Line 3 is wrong. With a profit, the selling price is more than the cost: add the profit.':`Every line follows. ${rs(C)} + ${rs(pr)} = ${rs(C+pr)}.`,null,1)});
+/* substitution */
+add('b12',6,1,()=>{const a=RR(2,6),b=RR(2,9),p=RR(2,8),v=a*p-b;return mk({fix:1,q:`A number machine works like this:${ln(`x → × ${a} → − ${b} → answer`)}The answer is ${v}. What was x?`,ok:[c(M(p))],
+ tr:[t(M(a*v-b),'dir',`“Put ${v} through the machine.” ${v} came out, so go backwards.`,null,1),t(M(v+b),'stop',`“Add ${b} back.” The × ${a} still has to be undone.`),t(M(v+b-a),'dir',`“Undo × ${a} by subtracting ${a}.”`),t(M(a*(v+b)),'dir',`“Add ${b}, then × ${a} again.” Undo × with ÷.`)],
+ e:`Go backwards: ${v} + ${b} = ${v+b}, then ${v+b} ÷ ${a} = ${p}. Check: ${a} × ${p} − ${b} = ${v}.`})});
+add('b13',6,2,()=>{const a=RR(2,6);let b;do{b=RR(1,7)}while(b==a);const y=x=>a*x+b;return mk({fix:1,q:`${ln('x = 1, 2, 3',`y = ${y(1)}, ${y(2)}, ${y(3)}`)}Which rule fits <b>all</b> the pairs?`,ok:[c(`y = ${fp([a,b])}`)],
+ tr:[t(`y = ${fp([b,a])}`,'tryone','“It works for x = 1.” Try x = 2 as well.',null,1),t(`y = ${a+b}x`,'tryone','“It works for x = 1.” Try x = 2 as well.'),t(`y = x + ${a+b-1}`,'tryone','“It works for x = 1.” Try x = 2 as well.')],
+ e:`y goes up by ${a} each time x goes up by 1, so it contains ${a}x. At x = 1, ${a} + ${b} = ${y(1)}. All the rules here fit x = 1, so one test is not enough.`})});
+add('b14',6,1,()=>{const p=RR(2,9);let q;do{q=RR(2,9)}while(q==p);return mk({fix:1,q:`Find x − y when x = −${p} and y = −${q}`,ok:[c(M(q-p))],
+ tr:[t(M(-p-q),'sgn','“Minus and a negative, so take both away.”',null,1),t(M(p-q),'sgn','“Forget the negatives and subtract.”'),t(M(p+q),'sgn','“Everything turns positive.”')],
+ e:`Use brackets: (−${p}) − (−${q}) = −${p} + ${q} = ${M(q-p)}.`})});
+add('b15',6,2,()=>{const a=RR(2,6),p=RR(3,7);return mk({fix:1,q:`Find x${Sq} + ${a}x when x = ${p}`,ok:[c(M(p*p+a*p))],
+ tr:[t(M(2*p+a*p),'sq',`“${p} squared is ${p} × 2.”`,null,1),t(M(p*p+a+p),'add',`“${a}x is ${a} + ${p}.”`),t(M((1+a)*p*p),'like',`“1 + ${a} = ${a+1} of them.” x² and x are different.`),t(`${p*p+a*p}x`,'keep','“Keep the letter at the end.”')],
+ e:`Both x’s become ${p}: ${p}${Sq} + ${a} × ${p} = ${p*p} + ${a*p} = ${p*p+a*p}.`})});
+add('b16',6,3,()=>{const s=RR(5,12),a=RR(2,5),k=RR(1,9);return mk({fix:1,q:`x + y = ${s}. What is ${a}x + ${a}y + ${k}?`,ok:[c(M(a*s+k))],
+ tr:[t('It can’t be found without x and y','info','“I need each letter.” Look for x + y hiding inside.',null,1),t(M(s+k),'one',`“x + y is ${s}, then add ${k}.” The ${a} was left out.`),t(M(2*a*s+k),'add',`“${a}x and ${a}y, so ${2*a} of them.”`),t(M(a*(s+k)),'one',`“Multiply everything by ${a}.” The ${k} is not multiplied.`)],
+ e:`${a}x + ${a}y = ${a}(x + y) = ${a} × ${s} = ${a*s}. Then ${a*s} + ${k} = ${a*s+k}. A whole group can be replaced at once.`})});
+add('b17',6,2,()=>{const [a,b]=pick([[2,3],[3,2],[3,4],[4,3],[2,5],[5,2]]),p=b+RR(0,2),q=a+RR(0,3),r=a*p+b*q,P=(x,y)=>`x = ${M(x)}, y = ${M(y)}`,bad=(x,y,tag,w,m)=>a*x+b*y==r?[]:[t(P(x,y),tag,w,null,m)];return mk({fix:1,q:`Which pairs make ${a}x + ${b}y = ${r} true?`,multi:1,nk:RR(2,3),nt:3,ok:[c(P(p,q)),c(P(p+b,q-a)),c(P(p-b,q+a))],
+ tr:[...bad(q,p,'letter','“The right numbers.” They are in the wrong places.',1),...bad(p+1,q-1,'bal','“One up and one down.” x and y are not worth the same here.'),...bad(p+1,q,'slip','Put both numbers in and add.'),...bad(p,q+2,'slip','Put both numbers in and add.')],
+ e:`Put both numbers in each time. ${a} × ${p} + ${b} × ${q} = ${r}. If x goes up by ${b}, y must go down by ${a} to keep the balance. One equation can have many pairs.`})});
+
+/* ---------- 8. mix and match: two or more ideas in one question ---------- */
+add('x1',7,2,()=>{const k=RR(2,7);return mk({q:`A square garden has sides of x + ${k} metres. A square pond with sides of x metres is dug inside it. What area is left?`,f:x=>2*k*x+k*k,ok:[c(`${2*k}x + ${k*k}`,x=>2*k*x+k*k)],
+ tr:[t(M(k*k),'mid',`“(x + ${k})² − x² leaves ${k}².” The middle terms are missing.`,()=>k*k,1),t(`${k}x + ${k*k}`,'mid','“One middle term.” There are two strips.',x=>k*x+k*k),t(M(4*k),'stop','“Subtract the sides all round.” That compares the edges, not the areas.',()=>4*k),t(`2x${Sq} + ${2*k}x + ${k*k}`,'dir','“Put the areas together.” The pond is taken away.',x=>2*x*x+2*k*x+k*k)],
+ e:`(x + ${k})${Sq} − x${Sq} = x${Sq} + ${2*k}x + ${k*k} − x${Sq} = ${2*k}x + ${k*k}. Picture two strips of ${k} by x and a corner of ${k} by ${k}.`})});
+add('x2',7,3,()=>{const [m,n,z]=pick([[4,3,2],[5,3,1],[3,2,1],[5,4,3],[7,4,1]]),k=pick([2,3,4,5,6]),x0=z*k;return mk({q:`Ria is x years old and her mother is ${m} times as old. In ${k} years her mother will be ${n} times as old as Ria. Which equation is right?`,x0,ok:[c(`${m}x + ${k} = ${n}(x + ${k})`,x=>m*x+k-n*(x+k))],
+ tr:[t(`${m}x = ${n}(x + ${k})`,'part','“Ria gets older.” Her mother does too.',x=>m*x-n*(x+k),1),t(`${m}x + ${k} = ${n}x + ${k}`,'one',`“${n} times Ria, then add ${k}.” ${n} multiplies her whole new age.`,x=>m*x-n*x,1),t(`${m}(x + ${k}) = ${n}x + ${k}`,'read',`“${m} times the new age.” The ${m} is about today.`,x=>m*(x+k)-n*x-k),t(`${m}x + ${k} = ${n}(x − ${k})`,'sgn','“Go back in time.” The question looks forward.',x=>m*x+k-n*(x-k))],
+ e:`In ${k} years: her mother is ${m}x + ${k} and Ria is x + ${k}. So ${m}x + ${k} = ${n}(x + ${k}), which gives x = ${x0}.`})});
+add('x3',7,2,()=>{const a=RR(2,5),k=RR(2,9);return mk({q:`Think of a number. Multiply it by ${a}. Add ${a*k}. Divide by ${a}. Subtract the number you first thought of. What do you get?`,f:()=>k,ok:[c(`Always ${k}`,()=>k)],
+ tr:[t('It depends on the number','info','“I don’t know the number.” Call it x and follow the steps.',null,1),t(`Always ${a*k}`,'cut',`“The ${a}s cancel and ${a*k} stays.” The ${a*k} is divided too.`,()=>a*k),t('Always 0','slip','“Everything is undone.”',()=>0),t(`Always ${a+k}`,'add','“Add what is left.”',()=>a+k)],
+ e:`Call it x: ${a}x → ${a}x + ${a*k} → x + ${k} → ${k}. The number disappears, so the trick always works.`})});
+add('x4',7,2,()=>{const a=RR(5,9)*10,b=RR(2,4)*10,N=RR(3,9)*10;return mk({q:`${N} people see a show. x of them are adults, who pay ${rs(a)}. The rest are children, who pay ${rs(b)}. How much money is collected, in ₹?`,f:x=>a*x+b*(N-x),ok:[c(`${a}x + ${b}(${N} − x)`,x=>a*x+b*(N-x))],
+ tr:[t(`${a}x + ${b*N} − x`,'one',`“${b} times ${N}, then take away x.” ${b} multiplies the whole bracket.`,x=>a*x+b*N-x,1),t(`${a}x + ${b*N}`,'read','“Everyone else pays.” That charges the adults twice.',x=>a*x+b*N),t(`${a+b}x`,'like','“Add the prices.” There are not x of each.',x=>(a+b)*x),t(`${a}(${N} − x) + ${b}x`,'letter','“One price for each group.” The prices are swapped.',x=>a*(N-x)+b*x)],
+ e:`There are x adults and ${N} − x children. ${a}x + ${b}(${N} − x) = ${a-b}x + ${b*N}.`})});
+add('x5',7,1,()=>{const m=RR(8,40);return mk({fix:1,q:`Three whole numbers in a row add up to ${3*m}. What is the <b>largest</b>?`,ok:[c(M(m+1))],
+ tr:[t(M(m),'stop',`“${3*m} ÷ 3.” That is the middle number.`,null,1),t(M(m-1),'stop','“I solved for the first number.” Read which one is asked for.'),t(M(m+2),'slip',`“${m}, ${m+1}, ${m+2}.” Add these up to check.`),t(M(3*m-3),'dir','“Take away 1 and 2.” Still divide by 3.')],
+ e:`x + (x + 1) + (x + 2) = 3x + 3 = ${3*m}, so x = ${m-1}. The numbers are ${m-1}, ${m} and ${m+1}.`})});
+add('x6',7,2,()=>{const [sh,s]=pick([['squares',4],['triangles',3],['hexagons',6],['pentagons',5]]),g=s-1;return mk({q:`Matchsticks make a row of ${sh} that share sides.${ln(`1 → ${s} sticks`,`2 → ${s+g} sticks`,`3 → ${s+2*g} sticks`)}How many sticks for x of them?`,f:x=>g*x+1,ok:[c(`${g}x + 1`,x=>g*x+1)],
+ tr:[t(`${s}x`,'tryone',`“Each one needs ${s}.” Neighbours share a stick. Try x = 2.`,x=>s*x,1),t(`x + ${g}`,'tryone',`“It goes up by ${g}.” Try x = 2.`,x=>x+g,1),t(`${g}x + ${s}`,'slip',`“Start at ${s} and add ${g} each time.” Then x = 1 gives too many.`,x=>g*x+s)],
+ e:`The first one needs ${s} sticks and each new one adds ${g}: ${s} + ${g}(x − 1) = ${g}x + 1. Check: x = 2 gives ${2*g+1}.`})});
+add('x7',7,2,()=>{const n=RR(3,9),k=RR(2,9),p=pick([5,10,15]);return mk({q:`One box costs ₹(x + ${k}). A shop buys ${n} boxes and wants ${rs(p)} profit on <b>each</b>. What is the total selling price in ₹?`,f:x=>n*(x+k+p),ok:[c(`${n}(x + ${k+p})`,x=>n*(x+k+p)),c(`${n}x + ${n*(k+p)}`,x=>n*x+n*(k+p))],
+ tr:[t(`${n}(x + ${k}) + ${p}`,'one','“Total cost plus the profit.” That adds the profit for only one box.',x=>n*(x+k)+p,1),t(`${n*p}`,'stop','“Profit on all of them.” The selling price includes the cost.',()=>n*p,1),t(`${n}x + ${k+p}`,'one',`“${n} times x, and the rest stays.”`,x=>n*x+k+p),t(`${n}(x + ${k})`,'stop','“Total cost.” The profit is missing.',x=>n*(x+k))],
+ e:`One box sells for x + ${k} + ${p} = x + ${k+p}. For ${n} boxes: ${n}(x + ${k+p}) = ${n}x + ${n*(k+p)}.`})});
+add('x8',7,2,()=>{const a=RR(2,6),k=RR(2,7),odd=pick([[`−${a}(x − ${k})`,'It is the opposite of the others.'],[`${a}x + ${a*k}`,'The last sign is wrong.'],[`${a}x − ${k}`,`Only the first term was multiplied by ${a}.`]]);return mk({q:'Three of these are equal for every x. Which is the <b>odd one out</b>?',ok:[c(odd[0])],
+ tr:[t(`${a}(x − ${k})`,'sgn','This matches two of the others. Expand them all.'),t(`${a}x − ${a*k}`,'sgn','This matches two of the others. Factorise it.'),t(`−${a}(${k} − x)`,'sgn','It looks different, but the minus swaps the order. It matches two of the others.')],
+ e:`${a}(x − ${k}) = ${a}x − ${a*k} = −${a}(${k} − x). The odd one is ${odd[0]}. ${odd[1]}`})});
+add('x9',7,3,()=>{const a=RR(2,5),p=RR(3,8),k=RR(1,p-1),y=RR(2,9),s=RR(6,15),v=RR(0,3),
+ [c1,c2,e]=[[`${a}(x − ${k}) = ${a*(p-k)}`,`x${Sq} = ${p*p}`,`Clue 1 gives x = ${p}. Clue 2 allows ${p} and −${p}.`],[`x${Sq} = ${p*p}`,`${a}(x − ${k}) = ${a*(p-k)}`,`Clue 2 gives x = ${p}. Clue 1 allows ${p} and −${p}.`],[`${a}x + y = ${a*p+y}`,`y = ${y}`,`Clue 1 has two unknowns and clue 2 says nothing about x. Together, ${a}x = ${a*p}, so x = ${p}.`],[`x + y = ${s}`,`${a}x + ${a}y = ${a*s}`,`Clue 2 is clue 1 multiplied by ${a}, so it tells you nothing new. Many pairs fit.`]][v];
+ return mk({fix:1,q:`You want to find x for certain.${ln('Clue 1: '+c1,'Clue 2: '+c2)}What do you need?`,keep:four(['Clue 1 alone is enough','Clue 2 alone is enough','Both clues together','Even both clues are not enough'],v,'info',['“Clue 1 is an equation, so it gives x.” Count how many values fit.','“Clue 2 is an equation, so it gives x.” Count how many values fit.','“More clues are always needed.” Check each clue alone first, and check that they say different things.','“There is too little information.” Try to solve it.']),e})});
+add('x10',7,1,()=>{const a=RR(3,9);return mk({fix:1,q:`Every side of a square becomes ${a} times as long. What happens to its <b>area</b>?`,ok:[c(`It becomes ${a*a} times as big`)],
+ tr:[t(`It becomes ${a} times as big`,'sq','“The sides did, so the area does too.” Both directions grow.',null,1),t(`It becomes ${2*a} times as big`,'sq',`“Two directions, so 2 × ${a}.” The growths multiply.`),t(`It becomes ${4*a} times as big`,'add','“There are 4 sides.” Area is only side × side.')],
+ e:`(${a}x)${Sq} = ${a*a}x${Sq}. The ${a} is inside the square, so it is squared too.`})});
+add('x11',7,2,()=>{const a=pick([1,2,4,5]),b=3*RR(4,6)-a;return mk({q:`What is the average (mean) of x, x + ${a} and x + ${b}?`,f:x=>x+(a+b)/3,ok:[c(`x + ${(a+b)/3}`,x=>x+(a+b)/3)],
+ tr:[t(`x + ${a+b}`,'cut',`“3x ÷ 3 = x, and ${a+b} stays.” The ${a+b} is divided too.`,x=>x+a+b,1),t(`3x + ${a+b}`,'stop','“Add them up.” Still divide by 3.',x=>3*x+a+b),t(`3x + ${(a+b)/3}`,'half','“Divide only the numbers.”',x=>3*x+(a+b)/3),t(`${(a+b)/3+1}x`,'like','“Join them at the end.”',x=>((a+b)/3+1)*x)],
+ e:`The total is 3x + ${a+b}. Dividing both terms by 3 gives x + ${(a+b)/3}.`})});
+add('x12',7,2,()=>{const b=RR(1,6),d=RR(2,6),a=b+d;return mk({fix:1,q:`x + ${a} = y + ${b}<br>Without knowing x or y, which one is bigger?`,ok:[c(`y, by ${d}`)],
+ tr:[t(`x, by ${d}`,'dir',`“x has the bigger number next to it.” It needs more help to catch up.`,null,1),t('They are equal','bal','“There is an equals sign.” The two totals are equal, not x and y.'),t('It can’t be known','info','“I need the values.” Try x = 1 and work out y.'),t(`y, by ${a+b}`,'dir','“Add the numbers.”')],
+ e:`Subtract ${b} from both sides: x + ${d} = y. So y is always ${d} more than x.`})});
+add('x13',7,1,()=>{const m=RR(1,3),n=m+RR(2,3),x0=RR(3,9),k=RR(2,9),r=(n-m)*x0+k,bg=j=>j==1?'1 bag':j+' bags';return mk({fix:1,q:`A scale balances. On the left: ${bg(n)} and ${k} loose marbles. On the right: ${bg(m)} and ${r} loose marbles. Every bag holds the same number and the empty bags weigh nothing. How many marbles are in <b>one</b> bag?`,ok:[c(M(x0))],
+ tr:[t(M(r-k),'stop',`“Take away the loose ones.” That is what ${n-m} bags hold together.`,null,1),t(M(r-k-(n-m)),'dir','“Take the bags away from the marbles.” Share them between the bags instead.'),t(M(r+k),'dir','“Put the loose ones together.”'),t(M(x0+k),'part',`“Don’t forget the ${k}.” They were already taken off both sides.`)],
+ e:`Take ${bg(m)} and ${k} marbles off both sides: ${n-m} bags = ${r-k} marbles. One bag holds ${r-k} ÷ ${n-m} = ${x0}.`})});
+add('x14',7,2,()=>{const p=RR(2,9);return mk({fix:1,q:`x = −${p}. Which statements are true?`,multi:1,nk:RR(2,3),nt:3,ok:[c('−x is bigger than x'),c('2x is smaller than x'),c(`x${Sq} is positive`),c(`x + ${p} = 0`)],
+ tr:[t('−x is negative','sgn',`“It has a minus.” −(−${p}) is ${p}.`,null,1),t('x − 1 is bigger than x','dir','“A bigger-looking number.” Taking 1 away always makes it smaller.'),t(`x${Sq} is smaller than x`,'sq','“Negative numbers go the other way.” The square is positive.'),t('3x is bigger than 2x','tryone','“3 is more than 2.” With a negative number it is further below zero.')],
+ e:`Put −${p} in each time, with a bracket. Picture a number line: further left is smaller.`})});
+add('x15',7,1,()=>{const k=RR(4,20);return mk({q:`A class has x boys and ${k} girls. What fraction of the class are boys?`,f:x=>x/(x+k),ok:[c(fr('x',`x + ${k}`),x=>x/(x+k))],
+ tr:[t(fr('x',k),'read','“Boys over girls.” That compares the two groups. The bottom must be the whole class.',x=>x/k,1),t(fr(1,k),'cut','“x cancels with x.” The x at the bottom is only added.',()=>1/k,1),t(fr(1,1+k),'cut','“x over x is 1, both above and below.”',()=>1/(1+k)),t(fr(`x + ${k}`,'x'),'read','“The class over the boys.” That is upside down.',x=>(x+k)/x)],
+ e:`The whole class is x + ${k}. The fraction ${fr('x',`x + ${k}`)} can’t be simplified, because x is only a part of the sum below.`})},{ch:1});
+add('x16',7,2,()=>{const x0=RR(3,8),a=RR(2,5),k=RR(1,2),b=RR(2,9),d=RR(2,4);return mk({q:`Which of these equations have the solution <b>x = ${x0}</b>?`,multi:1,nk:RR(2,3),nt:3,x0,ok:[c(`${a}x + ${b} = ${a*x0+b}`,x=>a*x+b-a*x0-b),c(`${a}(x − ${k}) = ${a*(x0-k)}`,x=>a*(x-k)-a*(x0-k)),c(`${x0+b} − x = ${b}`,x=>x0+b-x-b),c(`${fr(d*x0,'x')} = ${d}`,x=>d*x0/x-d)],
+ tr:[t(`x + ${b} = ${x0}`,'dir',`“${x0} is the answer in it.” Put ${x0} in place of x.`,x=>x+b-x0,1),t(`${a}(x + ${k}) = ${a*x0+k}`,'one',`It would be right if ${a} multiplied only the x.`,x=>a*(x+k)-a*x0-k),t(`${b} − x = ${x0-b}`,'sgn',`“Swap the order.” ${b} − ${x0} is the opposite of ${x0} − ${b}.`,x=>b-x-x0+b),t(`${fr('x',d)} = ${d*x0}`,'dir','“Undo × with ×.”',x=>x/d-d*x0)],
+ e:`You don’t have to solve them. Put ${x0} in place of x and see whether both sides are equal.`})});
+add('x17',7,3,()=>{const k=RR(2,6),x=RR(2,6),b=RR(0,2),S=(x+k)**2-x*x;const L=[`(x + ${k})${Sq} − x${Sq} = ${S}`];
+ if(b==1)L.push(`x${Sq} + ${k*k} − x${Sq} = ${S}`,`${k*k} = ${S}`);else L.push(`x${Sq} + ${2*k}x + ${k*k} − x${Sq} = ${S}`,`${2*k}x + ${k*k} = ${S}`,b==2?`${2*k}x = ${S+k*k}`:`${2*k}x = ${S-k*k}`,b==2?`x = ${fr(S+k*k,2*k)}`:`x = ${x}`);
+ return spot(L,b==2?3:b,b==1?`Line 2 is wrong. (x + ${k})${Sq} also has the middle term ${2*k}x.`:b==2?`Line 4 is wrong. Undo + ${k*k} by subtracting it: ${2*k}x = ${S-k*k}.`:`Every line follows. Check: ${x+k}${Sq} − ${x}${Sq} = ${S}.`)});
+add('x18',7,2,()=>{const a=RR(2,5),b=RR(6,9),k=RR(2,9);return mk({q:`Which story matches ${a}(x + ${k}) = ${a*(b+k)}?`,ok:[c(`${a} friends each pay ₹x for a ticket and ₹${k} for a snack. They pay ₹${a*(b+k)} in total.`)],
+ tr:[t(`${a} friends each pay ₹x for a ticket and share one snack that costs ₹${k}. They pay ₹${a*(b+k)} in total.`,'one',`“${a} tickets and a snack.” That is ${a}x + ${k}.`,null,1),t(`A ticket costs ₹x and a snack costs ₹${k}. One friend pays ₹${a*(b+k)} for both.`,'read',`“x plus ${k}.” The ${a} is missing.`),t(`${a} friends each pay ₹x and get ₹${k} back. They pay ₹${a*(b+k)} in total.`,'sgn',`“There is a ${k} for each.” Getting money back is x − ${k}.`)],
+ e:`The bracket is what one friend pays: x + ${k}. The ${a} outside multiplies the ticket and the snack.`})});
+/* a "why" for more of the second set. No letters here, because the letter in the question changes. */
+const WHY={
+c12:why('How can you check it?','Divide both terms on the top by the bottom',['Divide only the first term','cut'],['Add the numbers','dir']),
+c13:why('What should you check first?','Whether every term on the top has the letter as a factor',['Whether the top has a square in it','cut'],['Whether there is a plus sign','blind']),
+c14:why('What makes a fraction have no value?','Its bottom is 0',['Its top is 0','zero','0 ÷ 5 is 0, which is a value.'],['Its bottom is negative','sgn']),
+c16:why('What should you do first?','Factorise the top and the bottom',['Cancel the first terms','cut'],['Subtract the bottom from the top','dir']),
+c18:why('Why is multiplying both allowed?','It is the same as multiplying by 1',['You can do anything to both','cut'],['It makes the fraction bigger','bal']),
+m10:why('What really happens when a term “moves”?','The same thing is added to or subtracted from both sides',['It jumps over and keeps its sign','dir'],['It is multiplied by the other side','dir']),
+m11:why('How do you know what to undo first?','Undo the last thing that was done',['Undo whatever is closest to the letter','order'],['Undo multiplying before anything else','order']),
+m13:why('What keeps an equation the same?','Doing the same to every term on both sides',['Changing one term on each side','one'],['Making the numbers smaller','bal']),
+m14:why('How do two equal fractions compare?','Top and bottom are multiplied by the same number',['The same number is added to both','add'],['When one grows, the other shrinks','cross']),
+f12:why('Where does the middle term come from?','From two equal products added together',['From squaring the number','sq'],['From the number in the bracket, once','mid']),
+f13:why('How do you get a side from an area?','Divide the area by the other side',['Subtract the other side','dir'],['Take half of the area','dir']),
+f14:why('When a whole term is taken out as a factor, what does it leave?','1',['0','slip','“Nothing is left.” A number divided by itself is 1.'],['Itself','slip']),
+s10:why('What decides the final sign?','Whether the number of minuses is odd or even',['Many minuses always make a plus','sgn'],['Only the first minus counts','sgn']),
+s12:why('How can you check your answer?','Open the bracket and change every sign inside',['Open the bracket and change the first sign','sgn'],['Open the bracket and keep the signs','sgn']),
+s14:why('Why does the second top need a bracket?','The minus works on all of it',['Fractions always need brackets','sgn'],['So that it is done first','order']),
+s15:why('What is done first?','The multiplication',['The first subtraction','order'],['Everything from left to right','order']),
+p11:why('What does each sale give towards the rent?','Selling price − cost of making it',['The whole selling price','stop'],['Selling price + cost of making it','dir']),
+p12:why('The discount is a percentage of what?','The marked price',['The cost price','base'],['The profit','base']),
+p13:why('How do you compare two profits fairly?','Work out each one as a part of its own cost',['Compare the rupees','base'],['Compare the cost prices','base']),
+p15:why('With a loss, how do the prices compare?','The cost is more than the selling price',['The selling price is more than the cost','dir'],['They are equal','stop']),
+b12:why('How do you run the machine backwards?','Last step first, with the opposite operations',['First step first, with the opposite operations','order'],['Last step first, with the same operations','dir']),
+b13:why('How many pairs must a rule fit?','All of them',['The first one','tryone'],['Most of them','tryone']),
+b14:why('What does subtracting a negative do?','It adds',['It takes away more','sgn'],['Nothing','sgn']),
+b16:why('What is the clever step?','See the known sum as one piece',['Guess the value of each letter','info'],['Join the two letters into one term','like']),
+x1:why('What is the area left?','Big square − small square',['The square of the difference of the sides','sq'],['The difference of the edges','stop']),
+x2:why('What happens to their ages?','Both go up by the same amount',['Only the daughter gets older','part'],['The mother stays the same number of times older','read']),
+x3:why('How can you be sure for every number?','Use a letter and simplify',['Try two or three numbers','tryone','That is a good hint, but not a proof.'],['You can’t be sure','info']),
+x4:why('How many children are there?','The total minus the adults',['The same as the adults','letter'],['The total','read']),
+x6:why('How can you test a rule quickly?','Try it on more than one of the pictures',['Try it on the first picture only','tryone'],['See if it contains the right numbers','tryone']),
+x7:why('Who gets the profit added?','Every box',['Only one box','one'],['Only the last box','one']),
+x9:why('When is a clue enough on its own?','When only one value fits it',['When it has an equals sign','info'],['When it has only one letter','info','A square can have two answers.']),
+x10:why('How is the area found?','Side × side',['Add the four sides','stop'],['Side × 2','sq']),
+x11:why('What does the bottom of the average divide?','The whole total',['Only the letters','part'],['Only the numbers','part']),
+x12:why('What does the equals sign say here?','The two totals are equal',['The two letters are equal','bal'],['The two numbers are equal','bal']),
+x15:why('What goes at the bottom of the fraction?','The whole class',['Only the girls','read'],['Only the boys','read'])};
+T.forEach(q=>{const w=WHY[q.id];if(w){const f=q.fn;q.fn=()=>{const o=f();if(!o.r)o.r=mk({q:'',fix:1,r:w}).r;return o}}});
 return T})();
