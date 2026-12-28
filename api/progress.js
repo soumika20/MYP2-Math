@@ -109,7 +109,8 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET' && qs.get('settings')) {
       const kids = await loadKids(), id = qs.get('kid') === 'k2' ? 'k2' : 'k1';
-      return res.status(200).json({ settings: settings(kids[id]), login: { k1: !!kids.k1.hash, k2: !!kids.k2.hash }, me: !!tokenKid(req.headers['x-kid-token'], kids) });
+      return res.status(200).json({ settings: settings(kids[id]), login: { k1: !!kids.k1.hash, k2: !!kids.k2.hash }, me: !!tokenKid(req.headers['x-kid-token'], kids),
+        v: process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_URL || '' });  // v = the version of the site, so an open page can tell that it is old
     }
     if (req.method === 'POST' && qs.get('login')) {
       const k = 'rate:login:' + ip;

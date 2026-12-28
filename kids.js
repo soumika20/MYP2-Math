@@ -20,7 +20,7 @@ home=function(){lvCode='';if(kidAny()&&!KID&&!kidGuest)return kidLogin();const b
  if(bio)homeBio();else{homeMain();if(g('lv')){const b=g('lv').cloneNode();b.id='pa';b.textContent='Past reports';b.onclick=rpHome;g('lv').before(b);if(KID)g('lv').remove()}}g('tb').hidden=!!bio;if(bio)g('tp').hidden=true;
  if(KID){app.insertAdjacentHTML('afterbegin','<div class="xb noprint" style="margin-bottom:12px"><span class="sub" style="margin:0" id="kn"></span><button id="ko">Sign out</button></div>');g('kn').textContent='Signed in'+(KID.name?' as '+KID.name:'');g('ko').onclick=kidOut}};
 (async()=>{const dash=/^#(live|parent)$/.test(location.hash);
- if(KID){if(KID.sub=='bio')document.title='Biology: Life Processes';if(!examResume()){if(dash)history.replaceState(null,'',location.pathname);home()}xSettings();rpPush();return}
+ if(KID){if(KID.sub=='bio')document.title='Biology: Life Processes';if(!examResume()&&!xGoOn()){if(dash)history.replaceState(null,'',location.pathname);home()}xSettings();rpPush();return}
  app.innerHTML='<p class="sub">Loading…</p>';
  try{LG=JSON.parse(localStorage.getItem('lg')||'{}')}catch(e){}
  try{const r=await fetch('/api/progress?settings=1',{signal:AbortSignal.timeout(4000)}),d=await r.json();if(r.ok&&d.login){LG=d.login;localStorage.setItem('lg',JSON.stringify(LG))}}catch(e){}
