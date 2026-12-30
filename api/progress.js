@@ -29,7 +29,7 @@ const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const sign = (id, k) => id + '.' + crypto.createHmac('sha256', TOKEN).update(id + '.' + k.hash).digest('hex');
 
 function settings(b) {
-  return b && int(b.n, 50) && b.n >= 5 && int(b.sec, 600) && b.sec >= 30 ? { n: b.n, sec: b.sec, hard: b.hard ? 1 : 0 } : null;
+  return b && int(b.n, 50) && b.n >= 5 && int(b.sec, 600) && b.sec >= 30 ? { n: b.n, sec: b.sec, hard: int(b.hard, 2) ? b.hard : 0 } : null;
 }
 async function loadKids() {
   const [a, b, old] = await redis([['GET', 'kid:k1'], ['GET', 'kid:k2'], ['GET', 'settings']]);
@@ -57,12 +57,12 @@ function clean(b) {
   if (!b || typeof b !== 'object' || !/^[a-z0-9]{16,32}$/.test(b.id || '') || !Array.isArray(b.qs) || !b.qs.length || b.qs.length > 100) return null;
   if (!int(b.i, b.qs.length - 1) || !int(b.left, 600)) return null;
   const marks = ['ok', 'part', 'wrong', 'blank', ''];
-  return { id: b.id, i: b.i, left: b.left, done: b.done ? 1 : 0, retest: b.retest ? 1 : 0, mk: b.mk ? 1 : 0, hd: b.hd ? 1 : 0,
+  return { id: b.id, i: b.i, left: b.left, done: b.done ? 1 : 0, retest: b.retest ? 1 : 0, mk: b.mk ? 1 : 0, hd: int(b.hd, 2) ? b.hd : 0,
     evn: int(b.evn, 9999) ? b.evn : 0, sh: int(b.sh, 9999) ? b.sh : 0, nofs: b.nofs ? 1 : 0, pz: int(b.pz, 2) ? b.pz : 0,
     ev: (Array.isArray(b.ev) ? b.ev.slice(-30) : []).filter(e => e && ['hide', 'blur', 'fs', 'reload', 'shot'].includes(e.k) && int(e.q, 99) && int(e.ago, 864000) && (e.s === -1 || int(e.s, 864000)))
       .map(e => ({ k: e.k, q: e.q, s: e.s, at: Date.now() - e.ago * 1000 })),
     q: text(b.q, 600), chosen: text(b.chosen, 600),
-    qs: b.qs.map(x => ({ s: int(x && x.s, 9) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '' })) };
+    qs: b.qs.map(x => ({ s: int(x && x.s, 9) ? x.s : 0, m: marks.includes(x && x.m) ? x.m : '', ...(x && /^\d{1,2}[a-d]$/.test(x.p) ? { p: x.p } : {}) })) };  // p = part, such as 2b
 }
 
 async function saveReport(b, kid, res) {
