@@ -5,7 +5,7 @@
 //          GET ?mine=list          a signed-in student's own past reports (?mine=<id> is one report)
 //          POST                    an exam saves its progress (needs a token once that student has a login)
 // Parent (header x-parent-code = PARENT_CODE):  GET  everything for the dashboard (?reports=1 adds the list of past
-//          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins,  PUT ?pause=1  pause or resume an exam
+//          reports, ?report=<id>&kid=k1 is one report),  PUT  settings and logins,  PUT ?pause=1  pause, resume or end an exam
 // Needs an Upstash Redis database connected to the project (it adds the URL and token variables itself).
 const crypto = require('crypto');
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -70,7 +70,7 @@ async function saveReport(b, kid, res) {
   const ok = b && typeof b === 'object' && /^[a-z0-9]{16,32}$/.test(b.id || '') && Array.isArray(b.qs) && b.qs.length > 0 && b.qs.length <= 100
     && Array.isArray(b.a) && b.a.length === b.qs.length && num(b.sc, -100, 400) && num(b.max, 1, 400) && num(b.t, 1.7e12, Date.now() + 864e5);
   if (!ok) return res.status(400).json({ error: 'bad report' });
-  const { id, t, evn, sh, mk, retest, qs, a, sc, max } = b, body = JSON.stringify({ id, t, evn, sh, mk, retest, sc, max, qs, a });
+  const { id, t, evn, sh, mk, retest, qs, a, sc, max } = b, body = JSON.stringify({ id, t, evn, sh, mk, retest, end: b.end ? 1 : 0, sc, max, qs, a });
   if (body.length > 400000) return res.status(400).json({ error: 'too big' });
   // The dashboard cleans the text again before showing it. The first copy of a report is the one that is kept.
   const list = 'reports:' + kid, key = 'report:' + kid + ':' + id;
@@ -148,7 +148,7 @@ module.exports = async (req, res) => {
       if (!kid) return res.status(401).json({ error: 'login' });
       // the answer tells the exam page whether the parent has paused it
       const out = await redis([['GET', 'pause:' + p.id], ['SET', 'exam:' + p.id, JSON.stringify({ ...p, kid, t: now }), 'EX', WEEK], ['ZADD', 'exams', now, p.id], ['ZREMRANGEBYRANK', 'exams', 0, -41], ['EXPIRE', 'exams', WEEK]]);
-      return res.status(200).json({ ok: 1, pause: String(out[0]) === '1' });
+      return res.status(200).json({ ok: 1, pause: String(out[0]) === '1', end: String(out[0]) === '2' });
     }
     if (req.method === 'GET' || req.method === 'PUT') {
       const want = process.env.PARENT_CODE || '';
@@ -159,7 +159,9 @@ module.exports = async (req, res) => {
       if (req.method === 'PUT' && qs.get('pause')) {
         const b = req.body || {}, id = String(b.id || '');
         if (!/^[a-z0-9]{16,32}$/.test(id)) return res.status(400).json({ error: 'bad exam' });
-        await redis([['SET', 'pause:' + id, b.on ? '1' : '0', 'EX', WEEK]]);
+        // 0 = running, 1 = paused, 2 = ended by the parent. An ended exam stays ended.
+        if (!b.end && String((await redis([['GET', 'pause:' + id]]))[0]) === '2') return res.status(200).json({ ok: 1, end: true });
+        await redis([['SET', 'pause:' + id, b.end ? '2' : b.on ? '1' : '0', 'EX', WEEK]]);
         return res.status(200).json({ ok: 1 });
       }
       if (req.method === 'PUT') return await saveKid(req.body, res);
@@ -176,7 +178,7 @@ module.exports = async (req, res) => {
       }
       const kids = await loadKids(), [ids] = await redis([['ZREVRANGE', 'exams', 0, 19]]);
       const [rows, stop] = ids.length ? await redis([['MGET', ...ids.map(i => 'exam:' + i)], ['MGET', ...ids.map(i => 'pause:' + i)]]) : [[], []];
-      return res.status(200).json({ now, reports, exams: rows.map((r, i) => r && { ...parse(r), pause: String(stop[i]) === '1' }).filter(Boolean),
+      return res.status(200).json({ now, reports, exams: rows.map((r, i) => r && { ...parse(r), pause: String(stop[i]) === '1', end: String(stop[i]) === '2' }).filter(Boolean),
         kids: Object.keys(KIDS).map(id => ({ id, sub: KIDS[id], name: kids[id].name || '', user: kids[id].user || '', has: !!kids[id].hash, settings: settings(kids[id]) })) });
     }
     return res.status(405).json({ error: 'GET, POST or PUT only' });
